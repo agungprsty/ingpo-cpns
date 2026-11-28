@@ -1,122 +1,51 @@
-import { and, asc, desc, eq, getTableColumns, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { formasi, scrapeRuns } from "@/db/schema";
+import { plainText } from "@/scraper/normalize";
 
-// Semua fungsi di sini di-cache per proses (VPS = 1 proses Node yang hidup terus) dan
-// di-invalidate lewat revalidateTag("formasi") setiap scrape sukses.
-// Pemanggil WAJIB sudah di request-time (searchParams/params/connection()) supaya
-// `next build` di CI tidak menyentuh DB.
+// Semua query: hanya formasi CPNS yang aktif. Di-cache per proses dan di-invalidate lewat
+// revalidateTag("formasi") setiap scrape sukses. Pemanggil WAJIB sudah di request-time
+// (searchParams/params/connection()) supaya `next build` di CI tidak menyentuh DB.
 
-export const PAGE_SIZE = 20;
+const CPNS = and(eq(formasi.isActive, true), eq(formasi.jenisPengadaan, "CPNS"));
+export const PAGE = 20;
+export const SORTS = ["kursi", "gaji", "nama"] as const;
 
-export type SearchParams = {
-  q?: string;
-  pendidikan?: string;
-  instansi?: string;
-  lokasi?: string;
-  pengadaan?: string;
-  jenis?: string;
-  umur?: string;
-  page?: string;
-};
-
+export type SearchParams = { pendidikan?: string; umur?: string; instansi?: string; jenis?: string; urut?: string; n?: string };
+const KEYS = ["pendidikan", "umur", "instansi", "jenis", "urut", "n"] as const;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
-
 export function parseSearchParams(sp: Record<string, string | string[] | undefined>): SearchParams {
-  const keys = ["q", "pendidikan", "instansi", "lokasi", "pengadaan", "jenis", "umur", "page"] as const;
-  return Object.fromEntries(keys.map((k) => [k, first(sp[k])]).filter(([, v]) => v)) as SearchParams;
+  return Object.fromEntries(KEYS.map((k) => [k, first(sp[k])?.slice(0, 120)]).filter(([, v]) => v)) as SearchParams;
 }
+
+const listCols = {
+  id: formasi.id,
+  namaJabatan: formasi.namaJabatan,
+  instansi: formasi.instansi,
+  lokasiFormasi: formasi.lokasiFormasi,
+  jumlah: formasi.jumlah,
+  jenisFormasi: formasi.jenisFormasi,
+  pendidikan: formasi.pendidikan,
+  usiaMin: formasi.usiaMin,
+  usiaMax: formasi.usiaMax,
+  penghasilanMin: formasi.penghasilanMin,
+  penghasilanMax: formasi.penghasilanMax,
+};
+export type ListRow = Awaited<ReturnType<typeof searchFormasi>>["rows"][number];
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => "\\" + c);
 
-export async function searchFormasi(p: SearchParams) {
+export async function getOptions() {
   "use cache";
   cacheLife("hours");
   cacheTag("formasi");
-
-  const where: (SQL | undefined)[] = [eq(formasi.isActive, true)];
-  if (p.q) {
-    const like = `%${escapeLike(p.q.slice(0, 100))}%`;
-    where.push(
-      or(
-        ilike(formasi.namaJabatan, like),
-        ilike(formasi.instansi, like),
-        ilike(formasi.lokasiFormasi, like),
-        sql`array_to_string(${formasi.pendidikan}, ' ') ilike ${like}`,
-      ),
-    );
-  }
-  if (p.pendidikan) where.push(sql`${formasi.pendidikan} @> array[${p.pendidikan}]::text[]`);
-  if (p.instansi) where.push(eq(formasi.instansiSlug, p.instansi));
-  if (p.lokasi) where.push(eq(formasi.lokasiFormasi, p.lokasi));
-  if (p.pengadaan) where.push(eq(formasi.jenisPengadaan, p.pengadaan));
-  if (p.jenis) where.push(eq(formasi.jenisFormasi, p.jenis));
-  const umur = Number(p.umur);
-  if (Number.isInteger(umur) && umur > 0 && umur < 100) {
-    where.push(or(sql`${formasi.usiaMin} is null`, lte(formasi.usiaMin, umur)));
-    where.push(or(sql`${formasi.usiaMax} is null`, gte(formasi.usiaMax, umur)));
-  }
-
-  const page = Math.max(1, Math.min(500, Number(p.page) || 1));
-  const cond = and(...where);
-  const [rows, [{ total }]] = await Promise.all([
-    db
-      .select({
-        id: formasi.id,
-        namaJabatan: formasi.namaJabatan,
-        instansi: formasi.instansi,
-        instansiSlug: formasi.instansiSlug,
-        lokasiFormasi: formasi.lokasiFormasi,
-        jenisPengadaan: formasi.jenisPengadaan,
-        jenisFormasi: formasi.jenisFormasi,
-        pendidikan: formasi.pendidikan,
-        jumlah: formasi.jumlah,
-        penghasilanMin: formasi.penghasilanMin,
-        penghasilanMax: formasi.penghasilanMax,
-        isNew: sql<boolean>`${formasi.firstSeenAt} > now() - interval '1 day'`,
-      })
-      .from(formasi)
-      .where(cond)
-      .orderBy(desc(formasi.jumlah), asc(formasi.namaJabatan), asc(formasi.id))
-      .limit(PAGE_SIZE)
-      .offset((page - 1) * PAGE_SIZE),
-    db.select({ total: sql<number>`count(*)::int` }).from(formasi).where(cond),
+  const [pendidikan, instansi, jenis] = await Promise.all([
+    db.execute<{ value: string; kursi: number }>(sql`select p as value, sum(jumlah)::int as kursi from formasi, unnest(pendidikan) p where ${CPNS} group by 1 order by 2 desc, 1`),
+    db.execute<{ value: string; slug: string; kursi: number; formasi: number }>(sql`select instansi as value, instansi_slug as slug, sum(jumlah)::int as kursi, count(*)::int as formasi from formasi where ${CPNS} group by 1, 2 order by 3 desc`),
+    db.execute<{ value: string; kursi: number; formasi: number }>(sql`select jenis_formasi as value, sum(jumlah)::int as kursi, count(*)::int as formasi from formasi where ${CPNS} group by 1`),
   ]);
-  return { rows, total, page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
-}
-
-export async function getFormasi(id: string) {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("formasi");
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { raw, ...cols } = getTableColumns(formasi); // raw tidak perlu untuk render
-  const [row] = await db.select(cols).from(formasi).where(eq(formasi.id, id)).limit(1);
-  return row ?? null;
-}
-
-export type FormasiDetail = NonNullable<Awaited<ReturnType<typeof getFormasi>>>;
-
-const distinct = (col: SQL) =>
-  db.execute<{ v: string }>(sql`select distinct ${col} as v from formasi where is_active order by 1`).then((r) => r.map((x) => x.v));
-
-export async function getFilterOptions() {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("formasi");
-  const [pendidikan, lokasi, pengadaan, jenis, instansi] = await Promise.all([
-    distinct(sql`unnest(pendidikan)`),
-    distinct(sql`lokasi_formasi`),
-    distinct(sql`jenis_pengadaan`),
-    distinct(sql`jenis_formasi`),
-    db.execute<{ nama: string; slug: string; jumlah: number; baris: number }>(
-      sql`select instansi as nama, instansi_slug as slug, sum(jumlah)::int as jumlah, count(*)::int as baris
-          from formasi where is_active group by 1, 2 order by 3 desc`,
-    ),
-  ]);
-  return { pendidikan, lokasi, pengadaan, jenis, instansi: [...instansi] };
+  return { pendidikan: [...pendidikan], instansi: [...instansi], jenis: [...jenis] };
 }
 
 export async function getStats() {
@@ -124,27 +53,113 @@ export async function getStats() {
   cacheLife("minutes");
   cacheTag("formasi");
   const [[s], [run]] = await Promise.all([
-    db.execute<{ baris: number; kuota: number; instansi: number }>(
-      sql`select count(*)::int as baris, coalesce(sum(jumlah), 0)::int as kuota, count(distinct instansi)::int as instansi
-          from formasi where is_active`,
-    ),
-    db
-      .select({ finishedAt: scrapeRuns.finishedAt })
-      .from(scrapeRuns)
-      .where(eq(scrapeRuns.status, "ok"))
-      .orderBy(desc(scrapeRuns.id))
-      .limit(1),
+    db.execute<{ formasi: number; kursi: number; instansi: number }>(sql`select count(*)::int as formasi, coalesce(sum(jumlah), 0)::int as kursi, count(distinct instansi)::int as instansi from formasi where ${CPNS}`),
+    db.select({ finishedAt: scrapeRuns.finishedAt }).from(scrapeRuns).where(eq(scrapeRuns.status, "ok")).orderBy(desc(scrapeRuns.id)).limit(1),
   ]);
   return { ...s, updatedAt: run?.finishedAt ?? null };
+}
+
+export async function searchFormasi(p: SearchParams) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("formasi");
+  const where: (SQL | undefined)[] = [CPNS];
+  if (p.pendidikan) {
+    const P = p.pendidikan.toUpperCase();
+    const exact = (await getOptions()).pendidikan.some((o) => o.value === P);
+    where.push(exact ? sql`${formasi.pendidikan} @> array[${P}]::text[]` : sql`array_to_string(${formasi.pendidikan}, ' ') ilike ${`%${escapeLike(P)}%`}`);
+  }
+  const umur = Number(p.umur);
+  if (Number.isInteger(umur) && umur > 0 && umur < 100) {
+    where.push(or(sql`${formasi.usiaMin} is null`, lte(formasi.usiaMin, umur)));
+    where.push(or(sql`${formasi.usiaMax} is null`, gte(formasi.usiaMax, umur)));
+  }
+  if (p.instansi) where.push(eq(formasi.instansi, p.instansi));
+  if (p.jenis) where.push(eq(formasi.jenisFormasi, p.jenis));
+  const order = {
+    kursi: [desc(formasi.jumlah), asc(formasi.namaJabatan), asc(formasi.id)],
+    gaji: [sql`coalesce(${formasi.penghasilanMax}, ${formasi.penghasilanMin}) desc nulls last`, desc(formasi.jumlah), asc(formasi.id)],
+    nama: [asc(formasi.namaJabatan), desc(formasi.jumlah), asc(formasi.id)],
+  }[(SORTS as readonly string[]).includes(p.urut ?? "") ? (p.urut as (typeof SORTS)[number]) : "kursi"];
+  const n = Math.min(500, Math.max(PAGE, Number(p.n) || PAGE));
+  const cond = and(...where);
+  const [rows, [t]] = await Promise.all([
+    db.select(listCols).from(formasi).where(cond).orderBy(...order).limit(n),
+    db.select({ total: sql<number>`count(*)::int`, kursi: sql<number>`coalesce(sum(${formasi.jumlah}), 0)::int` }).from(formasi).where(cond),
+  ]);
+  return { rows, total: t.total, kursi: t.kursi, n };
+}
+
+export async function getFormasi(id: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("formasi");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const [row] = await db
+    .select({ ...listCols, jobdesc: formasi.jobdesc, isButuhStr: formasi.isButuhStr, persyaratan: formasi.persyaratan, isActive: formasi.isActive, firstSeenAt: formasi.firstSeenAt, lastSeenAt: formasi.lastSeenAt })
+    .from(formasi)
+    .where(and(eq(formasi.id, id), eq(formasi.jenisPengadaan, "CPNS")))
+    .limit(1);
+  if (!row) return null;
+  // Baris lama mungkin masih menyimpan tag HTML dari SSCASN.
+  return { ...row, persyaratan: row.persyaratan.map((p) => ({ nama: plainText(p.nama), wajib: p.mandatory === 1 })) };
+}
+export type FormasiDetail = NonNullable<Awaited<ReturnType<typeof getFormasi>>>;
+
+export async function getSimilar(id: string, namaJabatan: string, instansi: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("formasi");
+  const base = and(CPNS, ne(formasi.id, id));
+  const sameJab = await db.select(listCols).from(formasi).where(and(base, ilike(formasi.namaJabatan, escapeLike(namaJabatan)))).orderBy(desc(formasi.jumlah)).limit(5);
+  if (sameJab.length >= 5) return sameJab;
+  const sameIns = await db.select(listCols).from(formasi)
+    .where(and(base, eq(formasi.instansi, instansi), sql`lower(${formasi.namaJabatan}) <> lower(${namaJabatan})`))
+    .orderBy(desc(formasi.jumlah)).limit(5 - sameJab.length);
+  return [...sameJab, ...sameIns];
+}
+
+export async function getInstansiSummaries() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("formasi");
+  const [base, byJenis, topJab, topRow] = await Promise.all([
+    db.execute<{ nama: string; slug: string; formasi: number; kursi: number; gmin: number | null; gmax: number | null }>(
+      sql`select instansi as nama, instansi_slug as slug, count(*)::int as formasi, sum(jumlah)::int as kursi,
+          min(penghasilan_min)::bigint as gmin, max(coalesce(penghasilan_max, penghasilan_min))::bigint as gmax
+          from formasi where ${CPNS} group by 1, 2 order by 4 desc`),
+    db.execute<{ nama: string; jenis: string; kursi: number }>(sql`select instansi as nama, jenis_formasi as jenis, sum(jumlah)::int as kursi from formasi where ${CPNS} group by 1, 2`),
+    db.execute<{ nama: string; jabatan: string; kursi: number }>(
+      sql`select distinct on (instansi) instansi as nama, nama_jabatan as jabatan, sum(jumlah)::int as kursi from formasi where ${CPNS} group by instansi, nama_jabatan order by instansi, sum(jumlah) desc, nama_jabatan`),
+    db.execute<{ nama: string; id: string }>(sql`select distinct on (instansi) instansi as nama, id from formasi where ${CPNS} order by instansi, jumlah desc, id`),
+  ]);
+  return [...base].map((b, i) => ({
+    ...b,
+    gmin: b.gmin == null ? null : Number(b.gmin),
+    gmax: b.gmax == null ? null : Number(b.gmax),
+    rank: i + 1,
+    jenis: [...byJenis].filter((j) => j.nama === b.nama),
+    topJabatan: [...topJab].find((t) => t.nama === b.nama)!,
+    topId: [...topRow].find((t) => t.nama === b.nama)!.id,
+  }));
+}
+
+export async function getDokumenFrequency() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("formasi");
+  const rows = await db.execute<{ nama: string; formasi: number }>(
+    sql`select p->>'nama' as nama, count(distinct formasi.id)::int as formasi from formasi, jsonb_array_elements(formasi.persyaratan) p where ${CPNS} group by 1`,
+  );
+  // Gabungkan varian teks yang hanya beda tag HTML (baris lama).
+  const merged = new Map<string, number>();
+  for (const r of rows) merged.set(plainText(r.nama), (merged.get(plainText(r.nama)) ?? 0) + r.formasi);
+  return [...merged].map(([nama, n]) => ({ nama, formasi: n })).sort((a, b) => b.formasi - a.formasi);
 }
 
 export async function getSitemapEntries() {
   "use cache";
   cacheLife("hours");
   cacheTag("formasi");
-  const [rows, inst] = await Promise.all([
-    db.select({ id: formasi.id, lastSeenAt: formasi.lastSeenAt }).from(formasi).where(eq(formasi.isActive, true)),
-    db.execute<{ slug: string }>(sql`select distinct instansi_slug as slug from formasi where is_active`),
-  ]);
-  return { formasi: rows, instansi: inst.map((r) => r.slug) };
+  return db.select({ id: formasi.id, lastSeenAt: formasi.lastSeenAt }).from(formasi).where(CPNS);
 }

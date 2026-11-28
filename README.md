@@ -23,13 +23,21 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/i
 ## Struktur
 
 ```
-src/scraper/normalize.ts      validasi (zod) + normalisasi response SSCASN — fungsi murni, dites
+src/app/                      halaman: / formasi formasi/[id] instansi jadwal skd tentang kontak
+src/app/globals.css           sistem desain mobile first (arah & alasan: DESIGN.md)
+src/components/               header, footer, combobox, filter, cek kecocokan, kalkulator SKD, formulir
+src/lib/data.ts               semua query DB (hanya CPNS aktif), di-cache ("use cache") + tag "formasi"
+src/lib/cpns.ts               jadwal CASN 2026 & aturan SKD (KepmenPANRB 674/2026), dites
+src/scraper/normalize.ts      validasi (zod) + normalisasi response SSCASN, dites
 src/scraper/run.ts            fetch → validasi → pengaman 50% → upsert → nonaktifkan yang hilang
 src/app/api/internal/scrape   endpoint scraper (Bearer CRON_SECRET, diblokir Caddy dari internet)
-src/lib/data.ts               semua query DB, di-cache ("use cache") + tag "formasi"
 src/instrumentation*.ts       migrasi otomatis saat server start
 ops/                          script cron scraper + backup untuk VPS
 ```
+
+Formulir langganan & kontak belum punya backend. Isi `NEXT_PUBLIC_SUBSCRIBE_ENDPOINT` /
+`NEXT_PUBLIC_CONTACT_ENDPOINT` (build-arg) bila sudah ada; tanpa itu formulir menyatakan terus terang
+bahwa data belum dikirim.
 
 ## Setup VPS (sekali)
 

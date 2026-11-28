@@ -1,43 +1,40 @@
-import type { Metadata } from "next";
-import { Geist } from "next/font/google";
-import Link from "next/link";
-import { SITE_URL, SSCASN_URL } from "@/lib/format";
+import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import { Suspense } from "react";
+import { Motion } from "@/components/motion";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { SITE_URL } from "@/lib/format";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+// Huruf geometris buatan studio Jakarta (identitas kota), angka tabular untuk kuota.
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-jakarta", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "ingpo-cpns — Cari Formasi CPNS & PPPK 2026 Sesuai Jurusan", template: "%s · ingpo-cpns" },
-  description:
-    "Cari formasi CPNS dan PPPK 2026 berdasarkan jurusan, instansi, lokasi, dan umur. Data diambil dari SSCASN BKN dan diperbarui otomatis.",
+  title: { default: "ingpo-cpns: cari formasi CPNS 2026 sesuai ijazah", template: "%s | ingpo-cpns" },
+  description: "Cari formasi CPNS 2026 sesuai jurusan di ijazah dan umurmu. Data dari SSCASN, lengkap dengan jadwal seleksi dan ambang batas SKD.",
   openGraph: { type: "website", siteName: "ingpo-cpns", locale: "id_ID" },
 };
 
+export const viewport: Viewport = { themeColor: "#ffffff" }; // warna bilah browser ponsel
+
+// Sebelum render pertama: tema tersimpan + kelas gerak, supaya tidak berkedip.
+const BOOT = `try{if(localStorage.getItem("ingpo-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}if(matchMedia("(prefers-reduced-motion: no-preference)").matches)document.documentElement.classList.add("motion")`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={`${geistSans.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans">
-        <header className="border-b border-border bg-card">
-          <nav className="mx-auto flex max-w-5xl items-center gap-6 px-4 py-3 text-sm">
-            <Link href="/" className="text-base font-bold tracking-tight">
-              ingpo<span className="text-accent">-cpns</span>
-            </Link>
-            <Link href="/formasi" className="text-muted hover:text-foreground">Cari Formasi</Link>
-            <Link href="/tentang" className="text-muted hover:text-foreground">Tentang</Link>
-          </nav>
-        </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
-        <footer className="border-t border-border text-xs text-muted">
-          <div className="mx-auto max-w-5xl space-y-1 px-4 py-6">
-            <p>
-              <strong>Bukan situs resmi.</strong> Data formasi bersumber dari{" "}
-              <a href={SSCASN_URL} className="underline" target="_blank" rel="noopener">SSCASN BKN</a> dan dapat
-              berubah sewaktu-waktu. Pendaftaran hanya melalui situs resmi SSCASN, gratis tanpa biaya.
-            </p>
-            <p>© 2026 ingpo-cpns</p>
-          </div>
-        </footer>
+    // suppressHydrationWarning: atribut tema & kelas gerak diubah skrip BOOT sebelum hidrasi
+    <html lang="id" className={jakarta.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+      </head>
+      <body>
+        <a className="skip" href="#main">Langsung ke konten</a>
+        <SiteHeader />
+        <main id="main">{children}</main>
+        <SiteFooter />
+        <Suspense fallback={null}><Motion /></Suspense>
       </body>
     </html>
   );

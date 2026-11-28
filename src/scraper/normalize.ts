@@ -37,6 +37,11 @@ const splitPipe = (s: string | null | undefined) =>
 const flag = (v: string | number | boolean | null | undefined) =>
   v == null || v === "" ? null : v === true || v === 1 || v === "1";
 
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", nbsp: " " };
+/** Teks persyaratan SSCASN memuat tag HTML (mis. <b>); simpan sebagai teks polos. */
+export const plainText = (s: string) =>
+  s.replace(/<[^>]+>/g, "").replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, e: string) => ENTITIES[e]).replace(/\s+/g, " ").trim();
+
 export const slugify = (s: string) =>
   s
     .toLowerCase()
@@ -66,7 +71,7 @@ export function normalizeRow(r: SourceRow) {
     isButuhStr: flag(r.is_butuh_str),
     isDisabilitas: flag(r.is_disabilitas),
     jobdesc: r.jobdesc?.trim() || null,
-    persyaratan: (r.persyaratan ?? []).map((p) => ({ nama: p.nama, mandatory: p.mandatory ?? 0 })),
+    persyaratan: (r.persyaratan ?? []).map((p) => ({ nama: plainText(p.nama), mandatory: p.mandatory ?? 0 })),
     raw: r,
   };
 }

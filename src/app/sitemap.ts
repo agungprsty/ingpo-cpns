@@ -5,11 +5,10 @@ import { SITE_URL } from "@/lib/format";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection(); // dibaca saat request, bukan saat build (CI tidak punya DB)
-  const { formasi, instansi } = await getSitemapEntries();
+  const rows = await getSitemapEntries();
+  const pages = ["", "/formasi", "/instansi", "/jadwal", "/skd", "/tentang", "/kontak"];
   return [
-    { url: SITE_URL, changeFrequency: "hourly", priority: 1 },
-    { url: `${SITE_URL}/formasi`, changeFrequency: "hourly" },
-    ...instansi.map((s) => ({ url: `${SITE_URL}/instansi/${s}`, changeFrequency: "daily" as const })),
-    ...formasi.map((f) => ({ url: `${SITE_URL}/formasi/${f.id}`, lastModified: f.lastSeenAt })),
+    ...pages.map((p) => ({ url: `${SITE_URL}${p}`, changeFrequency: (p === "" || p === "/formasi" ? "hourly" : "daily") as "hourly" | "daily" })),
+    ...rows.map((f) => ({ url: `${SITE_URL}/formasi/${f.id}`, lastModified: f.lastSeenAt })),
   ];
 }

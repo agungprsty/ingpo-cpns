@@ -1,93 +1,100 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
-import { getFormasi, type FormasiDetail } from "@/lib/data";
-import { formatDate, formatGaji, formatNumber, SITE_URL, SSCASN_URL } from "@/lib/format";
+import { BackToResults, FitCheck } from "@/components/detail-client";
+import { FormasiRow } from "@/components/formasi-row";
+import { jenisLabel, ruleText } from "@/lib/cpns";
+import { getFormasi, getOptions, getSimilar, type FormasiDetail } from "@/lib/data";
+import { formatGaji, formatNumber, formatUsia, sameText, SITE_URL, SSCASN_URL } from "@/lib/format";
+import { formasiUrl } from "@/lib/url";
 
 export async function generateMetadata({ params }: PageProps<"/formasi/[id]">): Promise<Metadata> {
   const f = await getFormasi((await params).id);
   if (!f) return { title: "Formasi tidak ditemukan" };
   return {
-    title: `${f.namaJabatan} — ${f.instansi} (${f.lokasiFormasi})`,
-    description: `Formasi ${f.jenisPengadaan} ${f.namaJabatan} di ${f.instansi}, ${f.lokasiFormasi}. Kuota ${f.jumlah}. ${
-      f.pendidikan.length ? "Pendidikan: " + f.pendidikan.slice(0, 5).join(", ") + "." : ""
-    }`,
+    title: `${f.namaJabatan}, ${f.instansi}`,
+    description: `Formasi CPNS ${f.namaJabatan} di ${f.instansi}. ${formatNumber(f.jumlah)} kursi.${f.pendidikan.length ? ` Jurusan: ${f.pendidikan.slice(0, 5).join(", ")}.` : ""}`,
     alternates: { canonical: `/formasi/${f.id}` },
   };
 }
 
 export default function Page({ params }: PageProps<"/formasi/[id]">) {
   return (
-    <Suspense fallback={<div className="h-96 animate-pulse rounded-xl border border-border bg-card" />}>
+    <Suspense fallback={<section className="detail-head alt"><div className="wrap"><h1>Memuat formasi</h1></div></section>}>
       {params.then(({ id }) => <Detail id={id} />)}
     </Suspense>
   );
 }
 
 async function Detail({ id }: { id: string }) {
+  await connection();
   const f = await getFormasi(id);
   if (!f) notFound();
+  const [similar, opts] = await Promise.all([getSimilar(f.id, f.namaJabatan, f.instansi), getOptions()]);
   const gaji = formatGaji(f.penghasilanMin, f.penghasilanMax);
-  const usia = f.usiaMin != null || f.usiaMax != null ? `${f.usiaMin ?? "?"} – ${f.usiaMax ?? "?"} tahun` : null;
-
+  const usia = formatUsia(f.usiaMin, f.usiaMax);
   return (
-    <article className="space-y-6">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(f) }} />
-      <div className="space-y-1">
-        <Link href={`/instansi/${f.instansiSlug}`} className="text-sm text-accent">{f.instansi}</Link>
-        <h1 className="text-2xl font-bold leading-tight">{f.namaJabatan}</h1>
-        <p className="text-muted">{f.lokasiFormasi}</p>
-        {!f.isActive && <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900">Formasi ini sudah tidak tercantum di SSCASN.</p>}
-      </div>
-
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Info label="Kuota" value={formatNumber(f.jumlah)} />
-        <Info label="Jenis pengadaan" value={f.jenisPengadaan} />
-        <Info label="Jenis formasi" value={f.jenisFormasi} />
-        <Info label="Batas usia" value={usia ?? "Tidak dicantumkan"} />
-        <Info label="Penghasilan" value={gaji ?? "Tidak dicantumkan"} wide />
-        <Info label="Wajib STR" value={f.isButuhStr ? "Ya" : "Tidak dicantumkan"} />
-        <Info label="Seleksi" value={f.namaEvent} />
-      </dl>
-
-      <Section title="Kualifikasi pendidikan">
-        {f.pendidikan.length ? (
-          <ul className="flex flex-wrap gap-2">
-            {f.pendidikan.map((p) => (
-              <li key={p}>
-                <Link href={`/formasi?pendidikan=${encodeURIComponent(p)}`} className="block rounded-full border border-border bg-card px-3 py-1 text-sm hover:border-accent">{p}</Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-muted">Tidak dicantumkan di data SSCASN. Cek pengumuman resmi instansi.</p>
-        )}
-      </Section>
-
-      {f.jobdesc && (
-        <Section title="Uraian tugas">
-          <p className="whitespace-pre-line text-sm">{f.jobdesc}</p>
-        </Section>
-      )}
-
-      {f.persyaratan.length > 0 && (
-        <Section title="Dokumen persyaratan">
-          <ol className="list-decimal space-y-2 pl-5 text-sm">
-            {f.persyaratan.map((p, i) => (
-              <li key={i}>{p.nama}{p.mandatory ? "" : <span className="text-muted"> (opsional)</span>}</li>
-            ))}
-          </ol>
-        </Section>
-      )}
-
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4">
-        <a href={SSCASN_URL} target="_blank" rel="noopener" className="rounded-lg bg-accent px-5 py-2 text-sm font-semibold text-white dark:text-slate-900">
-          Daftar di SSCASN (resmi) ↗
-        </a>
-        <span className="text-xs text-muted">Terakhir dicek {formatDate(f.lastSeenAt)} · kode jabatan {f.jabatanKode}</span>
-      </div>
-    </article>
+      <section className="detail-head alt">
+        <div className="wrap">
+          <nav aria-label="Jejak halaman">
+            <ol className="crumbs">
+              <li><Link href="/formasi">Cari formasi</Link></li>
+              <li><Link href={formasiUrl({ instansi: f.instansi })}>{f.instansi}</Link></li>
+              <li aria-current="page">{f.namaJabatan}</li>
+            </ol>
+          </nav>
+          {f.jenisFormasi !== "UMUM" && <p className="jenis-tag">Formasi {jenisLabel(f.jenisFormasi).toLowerCase()}</p>}
+          <h1>{f.namaJabatan}</h1>
+          <p className="loc">{sameText(f.lokasiFormasi, f.instansi) ? f.instansi : `${f.instansi}, ${f.lokasiFormasi}`}</p>
+          {!f.isActive && <p className="form-status error" style={{ marginTop: 16 }}>Formasi ini sudah tidak tercantum di SSCASN.</p>}
+          <dl className="specs">
+            <div><dt>kursi</dt><dd className="num">{formatNumber(f.jumlah)}</dd></div>
+            <div><dt>penghasilan per bulan</dt><dd className="num">{gaji ?? "Tidak dicantumkan"}</dd></div>
+            <div><dt>batas usia</dt><dd className="num">{usia ?? "Tidak dicantumkan"}</dd></div>
+          </dl>
+          <div className="cta-row">
+            <a className="btn btn-primary" href={SSCASN_URL} target="_blank" rel="noopener">Daftar di situs resmi SSCASN</a>
+            <BackToResults />
+          </div>
+        </div>
+      </section>
+      <section className="detail-body">
+        <div className="wrap detail-grid">
+          <div>
+            <div className="block">
+              <h2>Jurusan yang diterima</h2>
+              <div className="chips">{f.pendidikan.map((p) => <Link key={p} className="chip" href={formasiUrl({ pendidikan: p })}>{p}</Link>)}</div>
+              <p className="note">{f.pendidikan.length ? `${f.pendidikan.length} jurusan diterima. Pilih jurusan untuk melihat formasi lain yang menerimanya.` : "Tidak dicantumkan di data SSCASN. Cek pengumuman resmi instansi."}</p>
+            </div>
+            {f.jobdesc && <div className="block"><h2>Uraian tugas</h2><p>{f.jobdesc}</p></div>}
+            <div className="block">
+              <h2>Dokumen persyaratan khusus</h2>
+              <ul className="doc-list">
+                {f.persyaratan.length
+                  ? f.persyaratan.map((d) => <li key={d.nama}><span>{d.nama}</span><span className={`req ${d.wajib ? "" : "opt"}`}>{d.wajib ? "Wajib" : "Opsional"}</span></li>)
+                  : <li><span>Tidak ada dokumen khusus di data SSCASN.</span><span /></li>}
+              </ul>
+              {f.isButuhStr && <p className="note">Formasi ini mewajibkan Surat Tanda Registrasi atau STR yang masih berlaku.</p>}
+              <p className="note">Persyaratan umum lain ada di pengumuman resmi instansi di SSCASN.</p>
+            </div>
+            <div className="block">
+              <h2>Ambang batas SKD untuk formasi ini</h2>
+              <div className="rule-box"><span className="muted">Jenis formasi: {jenisLabel(f.jenisFormasi)}</span><b>Minimal {ruleText(f.jenisFormasi)}</b></div>
+              <Link className="text-link" href={`/skd?jenis=${encodeURIComponent(f.jenisFormasi)}`}>Hitung nilai tryout-mu</Link>
+            </div>
+            {similar.length > 0 && <div className="block"><h2>Formasi serupa</h2><ol className="rows">{similar.map((r, i) => <FormasiRow key={r.id} r={r} i={i} />)}</ol></div>}
+          </div>
+          <aside className="detail-aside" aria-labelledby="check-title">
+            <FitCheck pendidikan={f.pendidikan} usiaMin={f.usiaMin} usiaMax={f.usiaMax} jenis={f.jenisFormasi}
+              options={opts.pendidikan.map((o) => ({ value: o.value, label: o.value, meta: `${formatNumber(o.kursi)} kursi` }))} />
+          </aside>
+        </div>
+      </section>
+    </>
   );
 }
 
@@ -96,7 +103,7 @@ function jsonLd(f: FormasiDetail) {
     "@context": "https://schema.org",
     "@type": "JobPosting",
     title: f.namaJabatan,
-    description: f.jobdesc || `Formasi ${f.jenisPengadaan} ${f.namaJabatan} di ${f.instansi}, ${f.lokasiFormasi}.`,
+    description: f.jobdesc || `Formasi CPNS ${f.namaJabatan} di ${f.instansi}, ${f.lokasiFormasi}.`,
     datePosted: new Date(f.firstSeenAt).toISOString().slice(0, 10),
     employmentType: "FULL_TIME",
     hiringOrganization: { "@type": "GovernmentOrganization", name: f.instansi },
@@ -104,26 +111,8 @@ function jsonLd(f: FormasiDetail) {
     totalJobOpenings: f.jumlah,
     url: `${SITE_URL}/formasi/${f.id}`,
     ...(f.penghasilanMin != null && {
-      baseSalary: {
-        "@type": "MonetaryAmount",
-        currency: "IDR",
-        value: { "@type": "QuantitativeValue", minValue: f.penghasilanMin, maxValue: f.penghasilanMax ?? f.penghasilanMin, unitText: "MONTH" },
-      },
+      baseSalary: { "@type": "MonetaryAmount", currency: "IDR", value: { "@type": "QuantitativeValue", minValue: f.penghasilanMin, maxValue: f.penghasilanMax ?? f.penghasilanMin, unitText: "MONTH" } },
     }),
   };
   return JSON.stringify(data).replace(/</g, "\\u003c"); // cegah </script> injection dari data sumber
 }
-
-const Info = ({ label, value, wide }: { label: string; value: string; wide?: boolean }) => (
-  <div className={`rounded-xl border border-border bg-card p-3 ${wide ? "col-span-2" : ""}`}>
-    <dt className="text-xs text-muted">{label}</dt>
-    <dd className="text-sm font-medium">{value}</dd>
-  </div>
-);
-
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="space-y-2">
-    <h2 className="text-lg font-semibold">{title}</h2>
-    {children}
-  </section>
-);

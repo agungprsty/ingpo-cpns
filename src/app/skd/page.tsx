@@ -1,0 +1,93 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { SkdCalculator } from "@/components/skd-calculator";
+import { getOptions } from "@/lib/data";
+import { formatNumber } from "@/lib/format";
+import { formasiUrl } from "@/lib/url";
+
+export const metadata: Metadata = {
+  title: "SKD CPNS 2026: ambang batas dan kalkulator",
+  description: "Format SKD CPNS 2026, ambang batas per jenis formasi menurut KepmenPANRB 674/2026, dan kalkulator nilai tryout.",
+};
+
+const RULES = [
+  ["UMUM", "Umum", "TWK minimal 65, TIU minimal 80, dan TKP minimal 166"],
+  ["LULUSAN TERBAIK", "Lulusan terbaik atau cumlaude", "Total minimal 311 dan TIU minimal 85"],
+  ["PENYANDANG DISABILITAS", "Penyandang disabilitas", "Total minimal 286 dan TIU minimal 60"],
+  ["PUTRA/PUTRI PAPUA", "Putra/putri Papua", "Total minimal 286 dan TIU minimal 60"],
+];
+
+export default function Page() {
+  return (
+    <>
+      <section className="page-head">
+        <div className="wrap">
+          <h1>SKD CPNS 2026</h1>
+          <p className="lede-sm">Seleksi Kompetensi Dasar adalah ujian berbasis komputer yang wajib dilewati semua pelamar CPNS. Sumber: KepmenPANRB Nomor 674 Tahun 2026.</p>
+          <aside className="soon" aria-labelledby="soon-title">
+            <div>
+              <p className="soon-tag">Segera hadir</p>
+              <h2 id="soon-title">Tryout SKD gratis</h2>
+              <p>Latihan soal SKD lengkap dengan penilaian otomatis sesuai ambang batas 2026. Gratis untuk semua pelamar.</p>
+            </div>
+            {/* Belum ada fiturnya: aksi yang tersedia adalah langganan kabar di footer */}
+            <a className="btn btn-secondary" href="#sub-foot">Kabari saya lewat email</a>
+          </aside>
+        </div>
+      </section>
+      <section className="skd on-panel" aria-labelledby="fmt-title">
+        <div className="wrap">
+          <h2 className="h reveal" id="fmt-title">Format ujian</h2>
+          <dl className="format-grid reveal" style={{ ["--i" as string]: 1 }}>
+            <div><dt>soal</dt><dd className="num">110</dd></div>
+            <div><dt>menit, atau 130 menit bagi peserta tunanetra</dt><dd className="num">100</dd></div>
+            <div><dt>nilai maksimal</dt><dd className="num">550</dd></div>
+            <div><dt>subtes: TWK, TIU, dan TKP</dt><dd className="num">3</dd></div>
+          </dl>
+          <div className="table-scroll" style={{ marginTop: 32 }}>
+            <table className="rules-table">
+              <caption className="h-sub" style={{ textAlign: "left", marginBottom: 8 }}>Komposisi soal dan cara penilaian</caption>
+              <thead><tr><th scope="col">Subtes</th><th scope="col">Soal</th><th scope="col">Penilaian</th><th scope="col">Nilai maksimal</th></tr></thead>
+              <tbody>
+                <tr><td><b>TWK</b><span className="cell-sub">Tes Wawasan Kebangsaan</span></td><td data-label="Soal">30</td><td data-label="Penilaian">Benar 5, salah atau kosong 0</td><td data-label="Nilai maksimal">150</td></tr>
+                <tr><td><b>TIU</b><span className="cell-sub">Tes Intelegensia Umum</span></td><td data-label="Soal">35</td><td data-label="Penilaian">Benar 5, salah atau kosong 0</td><td data-label="Nilai maksimal">175</td></tr>
+                <tr><td><b>TKP</b><span className="cell-sub">Tes Karakteristik Pribadi</span></td><td data-label="Soal">45</td><td data-label="Penilaian">1 sampai 5 per jawaban, kosong 0</td><td data-label="Nilai maksimal">225</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section className="section alt" aria-labelledby="calc-title">
+        <div className="wrap">
+          <h2 className="h" id="calc-title">Kalkulator nilai tryout</h2>
+          <p className="h-sub">Masukkan nilai tryout-mu untuk melihat apakah sudah melewati ambang batas sesuai jenis formasi.</p>
+          <SkdCalculator />
+        </div>
+      </section>
+      <section className="section" aria-labelledby="rules-title">
+        <div className="wrap">
+          <h2 className="h" id="rules-title">Ambang batas per jenis formasi</h2>
+          <div className="table-scroll" style={{ marginTop: 20 }}>
+            <table className="rules-table">
+              <thead><tr><th scope="col">Jenis formasi</th><th scope="col">Syarat lolos SKD</th><th scope="col">Formasi tersedia</th></tr></thead>
+              <tbody>
+                {RULES.map(([j, label, rule]) => (
+                  <tr key={j}><td>{label}</td><td data-label="Syarat">{rule}</td><td data-label="Tersedia"><Suspense fallback={<Link className="text-link" href={formasiUrl({ jenis: j })}>Lihat formasi</Link>}><JenisLink jenis={j} /></Suspense></td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="source" style={{ marginTop: 16 }}>Sumber: KepmenPANRB Nomor 674 Tahun 2026. Pelamar formasi lulusan terbaik juga wajib berpredikat cumlaude dengan akreditasi A/Unggul untuk perguruan tinggi dan prodi saat lulus.</p>
+        </div>
+      </section>
+    </>
+  );
+}
+
+async function JenisLink({ jenis }: { jenis: string }) {
+  await connection();
+  const j = (await getOptions()).jenis.find((x) => x.value === jenis);
+  return <Link className="text-link" href={formasiUrl({ jenis })}>{j ? `${formatNumber(j.formasi)} formasi, ${formatNumber(j.kursi)} kursi` : "Belum ada formasi"}</Link>;
+}

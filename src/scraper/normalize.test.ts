@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { normalizeRow, responseSchema, slugify } from "./normalize.ts";
+import { normalizeRow, plainText, responseSchema, slugify } from "./normalize.ts";
 
 const fixture = JSON.parse(
   readFileSync(new URL("./__fixtures__/spf-sample.json", import.meta.url), "utf8"),
@@ -35,4 +35,10 @@ test("slugify", () => {
   assert.equal(slugify("Kementerian Hukum"), "kementerian-hukum");
   assert.equal(slugify("Mahkamah Agung RI"), "mahkamah-agung-ri");
   assert.equal(slugify("Kab. Temanggung"), "kab-temanggung");
+});
+
+test("plainText membersihkan tag & entitas HTML dari persyaratan", () => {
+  assert.equal(plainText("<b>Bukti predikat</b> lulusan &amp; akreditasi&nbsp; A"), "Bukti predikat lulusan & akreditasi A");
+  const { data } = responseSchema.parse(fixture);
+  assert.ok(data.map(normalizeRow).every((r) => r.persyaratan.every((p) => !/[<>]/.test(p.nama))));
 });

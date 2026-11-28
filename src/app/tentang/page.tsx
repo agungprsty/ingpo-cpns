@@ -1,34 +1,51 @@
 import type { Metadata } from "next";
-import { SSCASN_URL } from "@/lib/format";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { getStats } from "@/lib/data";
+import { formatNumber, formatSnapshot } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Tentang & Sumber Data" };
+export const metadata: Metadata = {
+  title: "Tentang dan sumber data",
+  description: "Tentang ingpo-cpns, sumber data formasi CPNS, seberapa akurat datanya, dan pernyataan bukan situs resmi.",
+};
+
+async function DataLine() {
+  await connection();
+  const s = await getStats();
+  return <>{formatNumber(s.formasi)} formasi dan {formatNumber(s.kursi)} kursi dari {s.instansi} instansi{s.updatedAt ? `, diambil ${formatSnapshot(s.updatedAt)}` : ""}</>;
+}
 
 export default function Page() {
   return (
-    <article className="prose-sm max-w-2xl space-y-4 text-sm leading-relaxed">
-      <h1 className="text-2xl font-bold">Tentang ingpo-cpns</h1>
-      <p>
-        ingpo-cpns membantu pencari kerja menemukan formasi CPNS dan PPPK yang sesuai dengan jurusan, lokasi, dan
-        umurnya, lebih cepat daripada menelusuri satu per satu.
-      </p>
-      <h2 className="text-lg font-semibold">Sumber data</h2>
-      <p>
-        Data formasi diambil otomatis dari daftar formasi publik di{" "}
-        <a href={SSCASN_URL} className="text-accent underline" target="_blank" rel="noopener">SSCASN BKN</a>{" "}
-        sekitar tiap 30 menit. Informasi penerimaan calon pegawai merupakan informasi publik yang wajib diumumkan
-        badan publik. Kami tidak mengumpulkan maupun menampilkan data pribadi pelamar.
-      </p>
-      <h2 className="text-lg font-semibold">Penting</h2>
-      <ul className="list-disc space-y-1 pl-5">
-        <li>Situs ini <strong>bukan situs resmi</strong> BKN, KemenPANRB, atau instansi mana pun.</li>
-        <li>Selalu cocokkan dengan SSCASN dan pengumuman resmi instansi sebelum mendaftar.</li>
-        <li>Pendaftaran CASN <strong>gratis</strong> dan hanya melalui SSCASN. Waspadai pihak yang meminta biaya.</li>
-      </ul>
-      <h2 className="text-lg font-semibold">Bot kami</h2>
-      <p>
-        Pengambilan data memakai User-Agent <code>ingpo-cpns-bot</code> dengan frekuensi rendah. Jika Anda pengelola
-        sumber data dan keberatan, hubungi kami dan kami akan menyesuaikan.
-      </p>
-    </article>
+    <>
+      <section className="page-head">
+        <div className="wrap">
+          <h1>Tentang ingpo-cpns</h1>
+          <p className="lede-sm">Alat bantu gratis untuk mencari formasi CPNS 2026 yang sesuai dengan ijazah dan umurmu.</p>
+        </div>
+      </section>
+      <section className="section alt">
+        <div className="wrap prose">
+          <h2>Bukan situs resmi</h2>
+          <p>ingpo-cpns tidak berafiliasi dengan BKN, KemenPANRB, maupun instansi mana pun. Pendaftaran CPNS hanya melalui <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">SSCASN</a> dan tidak dipungut biaya. Waspadai pihak yang meminta bayaran atau menjanjikan kelulusan.</p>
+          <h2>Dari mana datanya</h2>
+          <p>Formasi diambil otomatis dari daftar formasi publik SSCASN. Saat ini memuat <Suspense fallback="data formasi CPNS"><DataLine /></Suspense>. Hanya formasi CPNS yang ditampilkan.</p>
+          <ul>
+            <li>Jadwal seleksi: rilis BKN tentang pembukaan 27 Nov 2026 dan Surat BKN 7758/B-KS.04.01/SD/K/2026 sebagaimana dikutip media.</li>
+            <li>Ambang batas dan format SKD: KepmenPANRB Nomor 674 Tahun 2026.</li>
+            <li>Target 154.052 kursi CPNS nasional: BKN.</li>
+          </ul>
+          <h2>Seberapa akurat</h2>
+          <p>Instansi masih mengunggah formasi selama masa pendaftaran, jadi data di sini bisa tertinggal dari SSCASN. Jika ada perbedaan, yang berlaku adalah SSCASN dan pengumuman resmi instansi. Temukan data keliru? <Link href="/kontak">Laporkan lewat halaman kontak</Link>.</p>
+          <h2>Tips memakai</h2>
+          <ul>
+            <li>Ketik jurusan persis seperti tertulis di ijazah. Nama yang mirip belum tentu dianggap sama oleh instansi.</li>
+            <li>Buka halaman detail formasi untuk mengecek umur, jurusan, dan dokumen khusus.</li>
+            <li>Alamat halaman pencarian menyimpan filter, jadi bisa disimpan atau dibagikan.</li>
+          </ul>
+        </div>
+      </section>
+    </>
   );
 }
