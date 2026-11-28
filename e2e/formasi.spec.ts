@@ -140,10 +140,7 @@ test("instansi, jadwal, SKD, tentang menampilkan data", async ({ page }) => {
   expect(Math.abs(share.reduce((x, y) => x + y, 0) - 100)).toBeLessThan(1);
   await expect(page.locator(".rank-list .rk-gaji").first()).toHaveText(/(Rp.+|Tidak dicantumkan)$/);
   await expect(page.locator(".rank-list a").first()).toHaveAttribute("href", /^\/formasi\?instansi=/);
-  // label Baru: jumlah di catatan atas sama dengan label di daftar
-  const baru = await page.locator(".rank-list .new-tag").count();
-  if (baru) await expect(page.locator(".new-note")).toHaveText(`Baru ${baru} instansi masuk dalam 3 hari terakhir.`);
-  else await expect(page.locator(".new-note")).toHaveCount(0);
+  await expect(page.locator(".new-note")).toHaveCount(0); // catatan ringkasan dihapus; label Baru di daftar tetap
   await page.goto("/jadwal");
   await expect(page.locator(".road-list .phase")).toHaveCount(5);
   await expect(page.locator(".road-now")).toHaveText(/^(Sekarang|Berikutnya): .+\./);

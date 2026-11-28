@@ -691,8 +691,6 @@ dialog.menu a[aria-current] { box-shadow: none; font-weight: 700; text-decoratio
 
 /* Instansi: label baru + peringkat ringkas */
 .new-tag { display: inline-block; margin-left: 8px; padding: 1px 6px; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .02em; vertical-align: 2px; line-height: 1.5; }
-.new-note { margin-top: 12px; font-size: var(--fs-sm); color: var(--muted); }
-.new-note .new-tag { margin: 0 6px 0 0; }
 .rank-sec { padding-top: 0; }
 .rank-head { display: none; }
 .rank-list { list-style: none; border-top: 1px solid var(--ink); }

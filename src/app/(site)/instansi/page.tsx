@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { getInstansiSummaries, getStats, NEW_DAYS } from "@/lib/data";
+import { getInstansiSummaries, getStats } from "@/lib/data";
 import { formatGaji, formatNumber, pct } from "@/lib/format";
 import { formasiUrl } from "@/lib/url";
 
@@ -24,14 +24,12 @@ export default function Page() {
 async function Content() {
   await connection();
   const [list, stats] = await Promise.all([getInstansiSummaries(), getStats()]);
-  const fresh = list.filter((s) => s.baru).length;
   return (
     <>
       <section className="page-head">
         <div className="wrap">
           <h1>Instansi yang membuka formasi CPNS</h1>
           <p className="lede-sm">{list.length} instansi sudah mengunggah {formatNumber(stats.kursi)} kursi CPNS. Urut dari kursi terbanyak, ketuk instansi untuk melihat formasinya.</p>
-          {fresh > 0 && <p className="new-note"><span className="new-tag">Baru</span> {fresh} instansi masuk dalam {NEW_DAYS} hari terakhir.</p>}
         </div>
       </section>
       <section className="rank-sec section" aria-label="Peringkat instansi">
