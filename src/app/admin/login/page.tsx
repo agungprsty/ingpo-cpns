@@ -12,7 +12,7 @@ export default function Page() {
     <section className="page-head">
       <div className="wrap" style={{ maxWidth: 440 }}>
         <h1>Masuk admin</h1>
-        <p className="lede-sm">Halaman ini hanya untuk pengelola ingpo-cpns.</p>
+        <p className="lede-sm">Halaman ini hanya untuk pengelola antiCPNS.</p>
         <Suspense fallback={null}><Form /></Suspense>
       </div>
     </section>

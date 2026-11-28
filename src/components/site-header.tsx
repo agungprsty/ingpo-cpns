@@ -55,7 +55,7 @@ export function SiteHeader() {
     <>
       <header className={`nav${scrolled ? " scrolled" : ""}`}>
         <div className="wrap">
-          <Link className="brand" href="/">ingpo-cpns</Link>
+          <Link className="brand" href="/">antiCPNS</Link>
           <nav className="nav-links" aria-label="Utama"><NavLinks menu={menu} /></nav>
           <button className="btn btn-ghost theme-head" type="button" onClick={toggleTheme} aria-pressed={dark} aria-label={dark ? "Ganti ke tema terang" : "Ganti ke tema gelap"}>
             {dark ? "Terang" : "Gelap"}
@@ -65,7 +65,7 @@ export function SiteHeader() {
       </header>
       <dialog className="menu" id="menu" aria-label="Menu" ref={menu} onClose={() => menuBtn.current?.focus()} onClick={(e) => { if (e.target === menu.current) menu.current?.close(); }}>
         <div className="menu-head">
-          <span className="brand">ingpo-cpns</span>
+          <span className="brand">antiCPNS</span>
           <button className="btn btn-ghost" type="button" onClick={() => menu.current?.close()}>Tutup</button>
         </div>
         <NavLinks menu={menu} inMenu />

@@ -1,4 +1,4 @@
-/* Sistem desain ingpo-cpns. Arah, token, dan alasan: lihat DESIGN.md. Mobile first. */
+/* Sistem desain antiCPNS. Arah, token, dan alasan: lihat DESIGN.md. Mobile first. */
 /* Token. Default terang; gelap hanya lewat tombol. Rasio kontras tercatat di #catatan. */
 :root {
   --bg: #ffffff; --surface: #f4f4f4; --ink: #171a20; --muted: #5c5e62; --line: #7a7d82; --hair: #e2e3e5;
@@ -92,17 +92,10 @@ dialog.menu a:hover { background: var(--surface); }
 @media (min-width: 640px) { .figure { margin-top: clamp(28px, 6vh, 56px); } }
 .figure .big { display: block; font-size: clamp(4.25rem, 23vw, 14rem); font-weight: 600; line-height: .9; }
 .figure .unit { display: block; margin-top: 14px; font-size: clamp(1rem, 2vw, 1.25rem); font-weight: 500; }
-.progress-wrap { width: min(560px, 100%); margin: 14px auto 0; text-align: left; }
-.bar { height: 6px; background: var(--hair); border-radius: 3px; overflow: hidden; }
-.bar span { display: block; height: 100%; width: var(--p, 0%); background: var(--accent); border-radius: 3px; transition: width 1.4s var(--ease) .2s; }
-.motion .bar.pending:not(.in) span { width: 0; }
-.progress-text { margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: var(--fs-sm); }
 
 /* Form cari */
-/* Ponsel: jurusan dan umur berdampingan (umur cukup 3 digit) agar tombol Cari naik ke layar pertama */
-.search { width: min(820px, 100%); margin: 24px auto 0; text-align: left; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) 92px; }
-.search > .full { grid-column: 1 / -1; }
-@media (min-width: 640px) { .search { margin-top: clamp(32px, 6vh, 56px); gap: 14px; grid-template-columns: 1fr 168px; } }
+.search { width: min(820px, 100%); margin: 24px auto 0; text-align: left; display: grid; gap: 12px; }
+@media (min-width: 640px) { .search { margin-top: clamp(32px, 6vh, 56px); gap: 14px; } }
 .lbl { display: block; font-size: var(--fs-xs); font-weight: 600; margin-bottom: 6px; }
 .input { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; transition: border-color .2s, box-shadow .2s; }
 .input:hover { border-color: var(--ink); }
@@ -274,7 +267,6 @@ details.more[open] summary::after { transform: translateY(2px) rotate(-135deg); 
 .detail .actions { justify-content: flex-start; margin-top: 32px; }
 .facts { display: grid; gap: 28px; }
 .facts h3 { font-size: .9375rem; font-weight: 600; margin-bottom: 10px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .kv { display: grid; grid-template-columns: max-content 1fr; gap: 10px 24px; font-size: .9375rem; }
 .kv dt { color: var(--muted); }
 .kv dd { overflow-wrap: anywhere; }
@@ -478,13 +470,14 @@ select.input { appearance: none; padding-right: 44px; background-image: linear-g
 .calc-total { margin-top: 8px; font-size: clamp(2.75rem, 7vw, 4.5rem); font-weight: 600; line-height: 1; }
 .calc-total small { font-size: 1rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
 .rules-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .9375rem; }
-.rules-table th, .rules-table td { text-align: left; padding: 14px 12px 14px 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
+.rules-table th, .rules-table td { text-align: left; padding: 14px 12px 14px 0; border-bottom: 1px solid var(--hair); vertical-align: baseline; }
 .rules-table th { font-size: var(--fs-xs); color: var(--muted); font-weight: 600; border-bottom-color: var(--ink); }
 .rules-table td:first-child { font-weight: 600; }
 .table-scroll { overflow-x: auto; }
 
 /* Tentang */
-.prose { max-width: 70ch; display: grid; gap: 14px; }
+.prose { display: grid; gap: 14px; }
+.prose > * { max-width: 70ch; }
 .prose h2 { margin-top: 28px; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.015em; }
 .prose h2:first-child { margin-top: 0; }
 .prose ul { list-style: disc; padding-left: 20px; display: grid; gap: 6px; }

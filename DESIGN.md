@@ -1,4 +1,4 @@
-# DESIGN.md — ingpo-cpns
+# DESIGN.md — antiCPNS
 
 Arah desain untuk semua pekerjaan UI. Diterapkan di `src/app/globals.css`.
 

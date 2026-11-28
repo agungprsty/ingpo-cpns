@@ -27,11 +27,11 @@ export function SiteFooter() {
         <SubscribeForm id="sub-foot" />
         <div className="foot-grid">
           <div>
-            <p className="foot-brand">ingpo-cpns</p>
+            <p className="foot-brand">antiCPNS</p>
             <p className="foot-about">Membantu pelamar menemukan formasi CPNS 2026 yang cocok dengan jurusan dan umurnya, dari data publik SSCASN.</p>
             <div className="disclaimer" role="note" aria-labelledby="disclaimer-title">
               <h2 id="disclaimer-title">Bukan situs resmi</h2>
-              <p>ingpo-cpns tidak berafiliasi dengan BKN, KemenPANRB, maupun instansi mana pun. Informasi di sini bisa berbeda dari pengumuman resmi, jadi selalu cocokkan dengan SSCASN sebelum mendaftar. Pendaftaran CPNS gratis dan hanya melalui SSCASN.</p>
+              <p>antiCPNS tidak berafiliasi dengan BKN, KemenPANRB, maupun instansi mana pun. Informasi di sini bisa berbeda dari pengumuman resmi, jadi selalu cocokkan dengan SSCASN sebelum mendaftar. Pendaftaran CPNS gratis dan hanya melalui SSCASN.</p>
             </div>
           </div>
           <nav aria-labelledby="foot-official">
@@ -45,7 +45,7 @@ export function SiteFooter() {
         </div>
         <div className="foot-bottom">
           <p>Data formasi dari SSCASN<Suspense fallback={null}><Snapshot /></Suspense>.</p>
-          <p>© 2026 ingpo-cpns. Dikembangkan oleh <a href="https://bantubuat.web.id" target="_blank" rel="noopener">bantubuat.web.id</a></p>
+          <p>© 2026 antiCPNS. Dikembangkan oleh <a href="https://bantubuat.web.id" target="_blank" rel="noopener">bantubuat.web.id</a></p>
         </div>
       </div>
     </footer>

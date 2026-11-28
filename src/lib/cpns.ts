@@ -2,8 +2,6 @@
 // Sumber: rilis BKN (pembukaan 27 Nov 2026), Surat BKN 7758/B-KS.04.01/SD/K/2026 (dikutip media),
 // KepmenPANRB 674/2026 (SKD). Lihat halaman /tentang.
 
-export const NATIONAL_KURSI = 154_052;
-
 export type Phase = { key: string; name: string; short: string; start: string; end: string; endMax?: string; date: string; startNote?: string };
 
 export const PHASES: Phase[] = [

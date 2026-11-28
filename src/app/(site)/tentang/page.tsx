@@ -7,7 +7,7 @@ import { formatNumber, formatSnapshot } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Tentang dan sumber data",
-  description: "Tentang ingpo-cpns, sumber data formasi CPNS, seberapa akurat datanya, dan pernyataan bukan situs resmi.",
+  description: "Tentang antiCPNS, sumber data formasi CPNS, seberapa akurat datanya, dan pernyataan bukan situs resmi.",
 };
 
 async function DataLine() {
@@ -21,14 +21,14 @@ export default function Page() {
     <>
       <section className="page-head">
         <div className="wrap">
-          <h1>Tentang ingpo-cpns</h1>
+          <h1>Tentang antiCPNS</h1>
           <p className="lede-sm">Alat bantu gratis untuk mencari formasi CPNS 2026 yang sesuai dengan ijazah dan umurmu.</p>
         </div>
       </section>
       <section className="section alt">
         <div className="wrap prose">
           <h2>Bukan situs resmi</h2>
-          <p>ingpo-cpns tidak berafiliasi dengan BKN, KemenPANRB, maupun instansi mana pun. Pendaftaran CPNS hanya melalui <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">SSCASN</a> dan tidak dipungut biaya. Waspadai pihak yang meminta bayaran atau menjanjikan kelulusan.</p>
+          <p>antiCPNS tidak berafiliasi dengan BKN, KemenPANRB, maupun instansi mana pun. Pendaftaran CPNS hanya melalui <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">SSCASN</a> dan tidak dipungut biaya. Waspadai pihak yang meminta bayaran atau menjanjikan kelulusan.</p>
           <h2>Dari mana datanya</h2>
           <p>Formasi diambil otomatis dari daftar formasi publik SSCASN. Saat ini memuat <Suspense fallback="data formasi CPNS"><DataLine /></Suspense>. Hanya formasi CPNS yang ditampilkan.</p>
           <ul>

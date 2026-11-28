@@ -7,14 +7,14 @@ import { formatNumber } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Kontak",
-  description: "Hubungi ingpo-cpns untuk koreksi data, saran, atau kerja sama. Untuk masalah akun SSCASN, hubungi Helpdesk SSCASN.",
+  description: "Hubungi antiCPNS untuk koreksi data, saran, atau kerja sama. Untuk masalah akun SSCASN, hubungi Helpdesk SSCASN.",
 };
 
 const ROUTES = [
   { title: "Akun, lupa kata sandi, verifikasi, atau kendala pendaftaran", text: "Hanya bisa ditangani BKN melalui layanan resmi SSCASN.", href: "https://helpdesk-sscasn.bkn.go.id", cta: "Buka Helpdesk SSCASN", primary: true },
   { title: "Persyaratan, kuota, atau penempatan formasi tertentu", text: "Ditentukan instansi. Baca pengumuman resmi instansi di SSCASN.", href: "https://sscasn.bkn.go.id/daftar-formasi/", cta: "Daftar formasi SSCASN" },
-  { title: "Data di ingpo-cpns keliru, saran fitur, atau pertanyaan tentang situs ini", text: "Kirim lewat formulir di bawah. Sertakan tautan formasi bila melaporkan data keliru.", href: "#form-kontak", cta: "Isi formulir" },
-  { title: "Kerja sama atau pembuatan situs", text: "ingpo-cpns dikembangkan oleh bantubuat.web.id.", href: "https://bantubuat.web.id", cta: "Kunjungi bantubuat.web.id" },
+  { title: "Data di antiCPNS keliru, saran fitur, atau pertanyaan tentang situs ini", text: "Kirim lewat formulir di bawah. Sertakan tautan formasi bila melaporkan data keliru.", href: "#form-kontak", cta: "Isi formulir" },
+  { title: "Kerja sama atau pembuatan situs", text: "antiCPNS dikembangkan oleh bantubuat.web.id.", href: "https://bantubuat.web.id", cta: "Kunjungi bantubuat.web.id" },
 ];
 
 async function SubscribeWithJurusan() {

@@ -18,16 +18,22 @@ const pickOption = async (page: Page, input: string, text: string, option: RegEx
 
 test("beranda: angka, jadwal, instansi teratas, lalu cari ke halaman hasil", async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator(".site-header .brand, header .brand").first()).toHaveText("antiCPNS");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cari formasi CPNS 2026 sesuai jurusanmu");
+  await expect(page).toHaveTitle("antiCPNS: cari formasi CPNS 2026 sesuai jurusanmu");
+  await expect(page.locator(".site-footer")).toContainText("© 2026 antiCPNS");
   const total = Number((await page.locator(".figure .big").textContent())!.replace(/\D/g, ""));
   expect(total).toBeGreaterThan(0);
   await expect(page.locator(".mini-road li")).toHaveCount(5);
   await expect(page.locator(".top-list a")).toHaveCount(3);
   await expect(page.locator(".quick .chip")).toHaveCount(6);
+  await expect(page.locator(".progress-wrap")).toHaveCount(0);
+  await expect(page.locator("#f-pend")).toHaveAttribute("placeholder", "S-1 Ilmu Hukum");
+  await expect(page.locator(".search #f-umur")).toHaveCount(0); // umur hanya di filter halaman hasil
   await pickOption(page, "#f-pend", "informatika", /^S-1 INFORMATIKA/);
-  await page.fill("#f-umur", "25");
   await page.getByRole("button", { name: "Cari formasi" }).click();
-  await expect(page).toHaveURL(/\/formasi\?pendidikan=S-1\+INFORMATIKA&umur=25$/);
-  await expect(page.locator(".filters .fchip")).toHaveCount(2);
+  await expect(page).toHaveURL(/\/formasi\?pendidikan=S-1\+INFORMATIKA$/);
+  await expect(page.locator(".filters .fchip")).toHaveCount(1);
   const c = await counts(page);
   expect(c.formasi).toBeGreaterThan(0);
   for (const t of await page.locator("ol.rows .row").allInnerTexts()) expect(t).toMatch(/kursi/);
@@ -97,8 +103,9 @@ test("detail: data, cek kecocokan dari pencarian terakhir, kembali ke hasil", as
   await expect(page.locator(".doc-list li").first()).not.toContainText("<");
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(ld["@type"]).toBe("JobPosting");
-  await page.locator(".chips .chip").first().click();
-  await expect(page).toHaveURL(/\/formasi\?pendidikan=/);
+  // jurusan diterima: teks biasa dipisah koma, tanpa chip
+  await expect(page.locator(".block .chip")).toHaveCount(0);
+  await expect(page.locator(".jurusan-text")).toContainText("S-1 INFORMATIKA");
 });
 
 test("detail lulusan terbaik: label, ambang 311/85, peringatan cumlaude, tautan kalkulator", async ({ page }) => {

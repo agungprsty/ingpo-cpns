@@ -1,4 +1,4 @@
-# ingpo-cpns
+# antiCPNS
 
 Cari formasi CPNS & PPPK berdasarkan jurusan, instansi, lokasi, dan umur. Data dari SSCASN BKN, diperbarui otomatis.
 

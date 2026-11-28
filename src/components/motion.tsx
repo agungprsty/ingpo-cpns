@@ -32,7 +32,7 @@ export function Motion() {
       }
     }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
     const scan = () => {
-      document.querySelectorAll<HTMLElement>(".reveal:not([data-rv]), .bar:not([data-rv]), .road:not([data-rv])").forEach((el) => {
+      document.querySelectorAll<HTMLElement>(".reveal:not([data-rv]), .road:not([data-rv])").forEach((el) => {
         el.dataset.rv = "";
         if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("pending"); io.observe(el); }
       });

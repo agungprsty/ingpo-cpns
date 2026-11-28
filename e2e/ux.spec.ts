@@ -109,7 +109,7 @@ test.describe("mobile first (360x740, Android umum)", () => {
 
 test("teks antarmuka tanpa keterangan dalam kurung (data resmi SSCASN dikecualikan)", async ({ page, isMobile }) => {
   test.skip(isMobile, "cukup sekali");
-  const DATA = ".row, .doc-list, .chips, .freq, .top-list, .quick, .cb-list, .crumbs, h1, .loc, .facts-row, .inst-card, .panel h2, .breakdown, select, .seg";
+  const DATA = ".row, .doc-list, .jurusan-text, .freq, .top-list, .quick, .cb-list, .crumbs, h1, .loc, .rank-list, select, .seg";
   for (const p of ["/", "/formasi", "/instansi", "/jadwal", "/skd", "/tentang", "/kontak"]) {
     await page.goto(p);
     await page.waitForLoadState("networkidle");
@@ -133,4 +133,39 @@ test("ponsel: baris hasil ringkas", async ({ page, isMobile }) => {
   const avg = heights.reduce((a, b) => a + b, 0) / heights.length;
   expect(avg).toBeLessThan(120);
   await expect(page.locator("ol.rows .row .meta + .meta").first()).toBeHidden(); // baris lokasi disembunyikan di ponsel
+});
+
+test("pindah halaman lewat menu selalu mulai dari atas", async ({ page, isMobile }) => {
+  test.skip(isMobile, "nav desktop; di ponsel menu ada di dialog");
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  for (const to of ["/formasi", "/instansi", "/jadwal", "/skd", "/tentang", "/kontak", "/skd", "/"]) {
+    await page.locator(`.nav-links a[href="${to}"]`).click();
+    await page.waitForURL((u) => u.pathname === to);
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(400); // biarkan scroll halus (jika ada) selesai
+    expect(await page.evaluate(() => scrollY), to).toBe(0);
+  }
+});
+
+test("desktop: judul dan isi sejajar satu tepi kiri, sel tabel sebaris", async ({ page, isMobile }) => {
+  test.skip(isMobile, "tata letak desktop");
+  for (const p of ["/skd", "/tentang"]) {
+    await page.goto(p);
+    await page.waitForLoadState("networkidle");
+    const lefts = await page.evaluate(() => [...document.querySelectorAll("main .wrap > :is(h1, h2, .lede-sm, .table-scroll, aside), main .prose > *")]
+      .filter((e) => e.checkVisibility()).map((e) => Math.round(e.getBoundingClientRect().left)));
+    expect(new Set(lefts).size, `${p}: ${lefts.join(",")}`).toBe(1);
+  }
+  // baris pertama tiap tabel di /skd: teks semua sel berada di garis dasar yang sama
+  await page.goto("/skd");
+  const spread = await page.evaluate(() => [...document.querySelectorAll(".rules-table tbody tr:first-child")].map((tr) => {
+    // dasar baris teks pertama tiap sel (tautan 44px pun harus sebaris dengan teks biasa)
+    const bottoms = [...(tr as HTMLTableRowElement).cells].map((td) => {
+      const n = document.createTreeWalker(td, NodeFilter.SHOW_TEXT, { acceptNode: (t) => (t.textContent!.trim() ? 1 : 3) }).nextNode()!;
+      const r = document.createRange(); r.selectNodeContents(n); return r.getClientRects()[0].bottom;
+    });
+    return Math.round(Math.max(...bottoms) - Math.min(...bottoms));
+  }));
+  for (const s of spread) expect(s).toBeLessThanOrEqual(3);
 });

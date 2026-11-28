@@ -8,7 +8,7 @@ import { formatNumber, formatSnapshot, pct } from "@/lib/format";
 import { logoutAction } from "./actions";
 
 // template di admin/layout tidak berlaku untuk page di segmen yang sama
-export const metadata: Metadata = { title: { absolute: "Dashboard | Admin ingpo-cpns" } };
+export const metadata: Metadata = { title: { absolute: "Dashboard | Admin antiCPNS" } };
 
 export default function Page() {
   return (

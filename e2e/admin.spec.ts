@@ -19,7 +19,7 @@ test("tanpa sesi: /admin dialihkan ke halaman masuk yang tidak diindeks", async 
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/login$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Masuk admin");
-  await expect(page).toHaveTitle("Masuk | Admin ingpo-cpns");
+  await expect(page).toHaveTitle("Masuk | Admin antiCPNS");
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
   await expect(page.locator(".site-footer")).toHaveCount(0); // layout admin terpisah dari situs publik
 });
@@ -85,7 +85,7 @@ test("aksesibilitas & tampilan ponsel halaman admin", async ({ page }) => {
     expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations.map((v) => v.id)).toEqual([]);
   }
   await login(page);
-  await expect(page).toHaveTitle("Dashboard | Admin ingpo-cpns"); // metadata di-stream setelah redirect
+  await expect(page).toHaveTitle("Dashboard | Admin antiCPNS"); // metadata di-stream setelah redirect
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations.map((v) => `${v.id} ${v.nodes[0]?.target}`)).toEqual([]);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);

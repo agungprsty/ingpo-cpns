@@ -17,7 +17,7 @@ export async function runScrape(): Promise<ScrapeResult> {
 
   try {
     const res = await fetch(SPF_URL, {
-      headers: { "User-Agent": `ingpo-cpns-bot/1.0 (+${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/tentang)` },
+      headers: { "User-Agent": `antiCPNS-bot/1.0 (+${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/tentang)` },
       signal: AbortSignal.timeout(120_000),
       cache: "no-store",
     });

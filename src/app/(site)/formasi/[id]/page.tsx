@@ -67,8 +67,7 @@ async function Detail({ id }: { id: string }) {
           <div>
             <div className="block">
               <h2>Jurusan yang diterima</h2>
-              <div className="chips">{f.pendidikan.map((p) => <Link key={p} className="chip" href={formasiUrl({ pendidikan: p })}>{p}</Link>)}</div>
-              <p className="note">{f.pendidikan.length ? `${f.pendidikan.length} jurusan diterima. Pilih jurusan untuk melihat formasi lain yang menerimanya.` : "Tidak dicantumkan di data SSCASN. Cek pengumuman resmi instansi."}</p>
+              {f.pendidikan.length ? <p className="jurusan-text">{f.pendidikan.join(", ")}</p> : <p className="note">Tidak dicantumkan di data SSCASN. Cek pengumuman resmi instansi.</p>}
             </div>
             {f.jobdesc && <div className="block"><h2>Uraian tugas</h2><p>{f.jobdesc}</p></div>}
             <div className="block">

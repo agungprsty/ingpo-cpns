@@ -8,9 +8,9 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "ingpo-cpns: cari formasi CPNS 2026 sesuai ijazah", template: "%s | ingpo-cpns" },
+  title: { default: "antiCPNS: cari formasi CPNS 2026 sesuai jurusanmu", template: "%s | antiCPNS" },
   description: "Cari formasi CPNS 2026 sesuai jurusan di ijazah dan umurmu. Data dari SSCASN, lengkap dengan jadwal seleksi dan ambang batas SKD.",
-  openGraph: { type: "website", siteName: "ingpo-cpns", locale: "id_ID" },
+  openGraph: { type: "website", siteName: "antiCPNS", locale: "id_ID" },
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff" }; // warna bilah browser ponsel
@@ -21,7 +21,7 @@ const BOOT = `try{if(localStorage.getItem("ingpo-theme")==="dark")document.docum
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: atribut tema & kelas gerak diubah skrip BOOT sebelum hidrasi
-    <html lang="id" className={jakarta.variable} suppressHydrationWarning>
+    <html lang="id" className={jakarta.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
       </head>

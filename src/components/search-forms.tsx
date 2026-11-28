@@ -9,7 +9,7 @@ import { Combobox, type Option } from "./combobox";
 
 const PEND_EMPTY = "Tidak ada jurusan yang cocok. Periksa ejaan sesuai ijazah, misalnya S-1 TEKNIK INFORMATIKA.";
 
-/** Kotak cari di beranda: jurusan + umur, lalu buka halaman hasil. */
+/** Kotak cari di beranda: jurusan saja, lalu buka halaman hasil (umur ada di filter halaman hasil). */
 export function HomeSearch({ pendidikan }: { pendidikan: Option[] }) {
   const router = useRouter();
   return (
@@ -22,15 +22,11 @@ export function HomeSearch({ pendidikan }: { pendidikan: Option[] }) {
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
-        router.push(formasiUrl({ pendidikan: String(f.get("pendidikan") ?? "").trim(), umur: String(f.get("umur") ?? "").trim() }));
+        router.push(formasiUrl({ pendidikan: String(f.get("pendidikan") ?? "").trim() }));
       }}
     >
-      <Combobox id="f-pend" name="pendidikan" label="Jurusan di ijazah" placeholder="Misalnya informatika" options={pendidikan} empty={PEND_EMPTY} clearLabel="Hapus jurusan" />
-      <div>
-        <label className="lbl" htmlFor="f-umur">Umur</label>
-        <input className="input" id="f-umur" name="umur" type="number" inputMode="numeric" min={15} max={70} placeholder="25" />
-      </div>
-      <div className="actions full">
+      <Combobox id="f-pend" name="pendidikan" label="Jurusan di ijazah" placeholder="S-1 Ilmu Hukum" options={pendidikan} empty={PEND_EMPTY} clearLabel="Hapus jurusan" />
+      <div className="actions">
         <button className="btn btn-primary" type="submit">Cari formasi</button>
         <Link className="btn btn-secondary" href="/formasi">Semua formasi</Link>
       </div>

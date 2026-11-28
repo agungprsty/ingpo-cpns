@@ -3,14 +3,14 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { MiniRoad } from "@/components/roadmap";
 import { HomeSearch } from "@/components/search-forms";
-import { days, NATIONAL_KURSI, PHASES, regStatus, scheduleSummary, todayWIB } from "@/lib/cpns";
+import { days, PHASES, regStatus, scheduleSummary, todayWIB } from "@/lib/cpns";
 import { getOptions, getStats } from "@/lib/data";
-import { formatNumber, formatSnapshot, pct } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import { formasiUrl } from "@/lib/url";
 
 export default function Home() {
   return (
-    <Suspense fallback={<section className="hero"><div className="wrap"><h1>Formasi CPNS 2026 yang cocok dengan ijazahmu</h1></div></section>}>
+    <Suspense fallback={<section className="hero"><div className="wrap"><h1>Cari formasi CPNS 2026 sesuai jurusanmu</h1></div></section>}>
       <HomeContent />
     </Suspense>
   );
@@ -23,24 +23,15 @@ async function HomeContent() {
   const pendOpts = opts.pendidikan.map((o) => ({ value: o.value, label: o.value, meta: `${formatNumber(o.kursi)} kursi` }));
   const daftar = PHASES[0];
   const regOpen = today >= daftar.start && today <= daftar.end;
-  const p = (stats.kursi / NATIONAL_KURSI) * 100;
   return (
     <>
       <section className="hero" aria-labelledby="hero-title">
         <div className="wrap">
           <p className="status reveal">{regStatus(today)}</p>
-          <h1 id="hero-title" className="reveal" style={{ ["--i" as string]: 1 }}>Formasi CPNS 2026 yang cocok dengan ijazahmu</h1>
+          <h1 id="hero-title" className="reveal" style={{ ["--i" as string]: 1 }}>Cari formasi CPNS 2026 sesuai jurusanmu</h1>
           <div className="figure reveal" style={{ ["--i" as string]: 2 }}>
             <span className="big num" data-count={stats.kursi}>{formatNumber(stats.kursi)}</span>
             <span className="unit">kursi CPNS sudah tampil di SSCASN</span>
-            <div className="progress-wrap">
-              <div className="bar" aria-hidden="true"><span style={{ ["--p" as string]: `${Math.max(p, 1)}%` }} /></div>
-              <p className="progress-text">
-                <span><b>{formatNumber(stats.formasi)}</b> formasi dari <b>{stats.instansi}</b> instansi</span>
-                <span className="muted">{pct(stats.kursi, NATIONAL_KURSI)} dari {formatNumber(NATIONAL_KURSI)} kursi CPNS nasional</span>
-              </p>
-              {stats.updatedAt && <p className="source">Data SSCASN diambil {formatSnapshot(stats.updatedAt)}</p>}
-            </div>
           </div>
           <HomeSearch pendidikan={pendOpts} />
           <div className="quick reveal" style={{ ["--i" as string]: 4 }}>
