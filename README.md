@@ -35,6 +35,13 @@ src/instrumentation*.ts       migrasi otomatis saat server start
 ops/                          script cron scraper + backup untuk VPS
 ```
 
+Dashboard admin ada di `/admin` (kesehatan scraper, perubahan data, cakupan instansi, tombol scrape manual).
+Hanya satu akun, dari env `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` (min. 32 karakter,
+`openssl rand -hex 32`). Sesi berupa cookie httpOnly bertanda tangan HMAC selama 12 jam; login gagal
+dibatasi 5 kali per 15 menit per IP. Tanpa ketiga variabel itu, dashboard nonaktif.
+Tes E2E admin butuh env itu dimuat (`set -a; . ./.env; set +a; pnpm e2e`); tes tombol scrape manual
+memanggil SSCASN sungguhan sehingga hanya jalan dengan `E2E_SCRAPE=1`.
+
 Formulir langganan & kontak belum punya backend. Isi `NEXT_PUBLIC_SUBSCRIBE_ENDPOINT` /
 `NEXT_PUBLIC_CONTACT_ENDPOINT` (build-arg) bila sudah ada; tanpa itu formulir menyatakan terus terang
 bahwa data belum dikirim.

@@ -119,28 +119,23 @@ export async function getSimilar(id: string, namaJabatan: string, instansi: stri
   return [...sameJab, ...sameIns];
 }
 
+export const NEW_DAYS = 3;
 export async function getInstansiSummaries() {
   "use cache";
   cacheLife("hours");
   cacheTag("formasi");
-  const [base, byJenis, topJab, topRow] = await Promise.all([
-    db.execute<{ nama: string; slug: string; formasi: number; kursi: number; gmin: number | null; gmax: number | null }>(
-      sql`select instansi as nama, instansi_slug as slug, count(*)::int as formasi, sum(jumlah)::int as kursi,
-          min(penghasilan_min)::bigint as gmin, max(coalesce(penghasilan_max, penghasilan_min))::bigint as gmax
-          from formasi where ${CPNS} group by 1, 2 order by 4 desc`),
-    db.execute<{ nama: string; jenis: string; kursi: number }>(sql`select instansi as nama, jenis_formasi as jenis, sum(jumlah)::int as kursi from formasi where ${CPNS} group by 1, 2`),
-    db.execute<{ nama: string; jabatan: string; kursi: number }>(
-      sql`select distinct on (instansi) instansi as nama, nama_jabatan as jabatan, sum(jumlah)::int as kursi from formasi where ${CPNS} group by instansi, nama_jabatan order by instansi, sum(jumlah) desc, nama_jabatan`),
-    db.execute<{ nama: string; id: string }>(sql`select distinct on (instansi) instansi as nama, id from formasi where ${CPNS} order by instansi, jumlah desc, id`),
-  ]);
+  // baru: pertama muncul setelah muatan awal scraper dan dalam NEW_DAYS hari terakhir
+  const base = await db.execute<{ nama: string; slug: string; formasi: number; kursi: number; gmin: number | null; gmax: number | null; baru: boolean }>(
+    sql`select instansi as nama, instansi_slug as slug, count(*)::int as formasi, sum(jumlah)::int as kursi,
+        min(penghasilan_min)::bigint as gmin, max(coalesce(penghasilan_max, penghasilan_min))::bigint as gmax,
+        min(first_seen_at) > (select min(first_seen_at) from formasi) + interval '1 hour'
+          and min(first_seen_at) > now() - make_interval(days => ${NEW_DAYS}) as baru
+        from formasi where ${CPNS} group by 1, 2 order by 4 desc`);
   return [...base].map((b, i) => ({
     ...b,
     gmin: b.gmin == null ? null : Number(b.gmin),
     gmax: b.gmax == null ? null : Number(b.gmax),
     rank: i + 1,
-    jenis: [...byJenis].filter((j) => j.nama === b.nama),
-    topJabatan: [...topJab].find((t) => t.nama === b.nama)!,
-    topId: [...topRow].find((t) => t.nama === b.nama)!.id,
   }));
 }
 

@@ -7,7 +7,8 @@ const counts = async (page: Page) => {
 };
 const openFilters = async (page: Page) => {
   const d = page.locator("details.filter-wrap");
-  if (!(await d.evaluate((el) => (el as HTMLDetailsElement).open))) await page.locator(".filter-sum").click();
+  // >= 1024px: summary disembunyikan CSS dan details dibuka saat hidrasi, jadi cukup tunggu atribut open
+  if (page.viewportSize()!.width < 1024 && !(await d.evaluate((el) => (el as HTMLDetailsElement).open))) await page.locator(".filter-sum").click();
   await expect(d).toHaveAttribute("open", "");
 };
 const pickOption = async (page: Page, input: string, text: string, option: RegExp) => {
@@ -119,9 +120,21 @@ test("formasi tidak dikenal dan rute instansi lama", async ({ page }) => {
 
 test("instansi, jadwal, SKD, tentang menampilkan data", async ({ page }) => {
   await page.goto("/instansi");
-  await expect(page.locator(".panel")).toHaveCount(3);
-  await expect(page.locator(".panel .rank").first()).toHaveText(/^Peringkat 1 dari \d+ instansi$/);
-  await expect(page.locator(".facts-row").first()).toContainText("Jabatan terbanyak");
+  // satu daftar peringkat: urut 1..n sesuai jumlah di judul, kursi menurun, tiap baris ke daftar formasinya
+  const n = Number((await page.locator(".page-head .lede-sm").innerText()).match(/^(\d+) instansi/)![1]);
+  await expect(page.locator(".rank-list li")).toHaveCount(n);
+  await expect(page.locator(".panel, .inst-card")).toHaveCount(0);
+  expect(await page.locator(".rank-list .rk").allInnerTexts()).toEqual(Array.from({ length: n }, (_, i) => String(i + 1)));
+  const kursi = (await page.locator(".rank-list .rk-kursi b").allInnerTexts()).map((t) => Number(t.replace(/\./g, "")));
+  expect(kursi).toEqual([...kursi].sort((a, b) => b - a));
+  const share = (await page.locator(".rank-list .rk-pct").allTextContents()).map((t) => Number(t.split("%")[0].replace(",", ".")));
+  expect(Math.abs(share.reduce((x, y) => x + y, 0) - 100)).toBeLessThan(1);
+  await expect(page.locator(".rank-list .rk-gaji").first()).toHaveText(/(Rp.+|Tidak dicantumkan)$/);
+  await expect(page.locator(".rank-list a").first()).toHaveAttribute("href", /^\/formasi\?instansi=/);
+  // label Baru: jumlah di catatan atas sama dengan label di daftar
+  const baru = await page.locator(".rank-list .new-tag").count();
+  if (baru) await expect(page.locator(".new-note")).toHaveText(`Baru ${baru} instansi masuk dalam 3 hari terakhir.`);
+  else await expect(page.locator(".new-note")).toHaveCount(0);
   await page.goto("/jadwal");
   await expect(page.locator(".road-list .phase")).toHaveCount(5);
   await expect(page.locator(".road-now")).toHaveText(/^(Sekarang|Berikutnya): .+\./);

@@ -39,7 +39,7 @@ test.describe("setiap halaman", () => {
         return flat(document.querySelector("main")!).concat(document.querySelector(".site-footer")!)
           .map((el) => [el.className.split(" ")[0], el.matches(".home-split") ? "dua-kolom" : bg(el)]);
       });
-      const allowed = new Set(["page-head>timeline-sec", "page-head>wrap"]);
+      const allowed = new Set(["page-head>timeline-sec", "page-head>wrap", "page-head>rank-sec"]);
       const clash = seq.filter((x, i) => i > 0 && x[1] === seq[i - 1][1] && !allowed.has(`${seq[i - 1][0]}>${x[0]}`));
       expect(clash, JSON.stringify(seq)).toEqual([]);
       expect(errors).toEqual([]);

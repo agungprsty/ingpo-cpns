@@ -1,7 +1,12 @@
 import Link from "next/link";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 
 export default function NotFound() {
   return (
+    <>
+    <SiteHeader />
+    <main id="main">
     <section className="page-head">
       <div className="wrap">
         <h1>Halaman tidak ditemukan</h1>
@@ -12,5 +17,8 @@ export default function NotFound() {
         </div>
       </div>
     </section>
+    </main>
+    <SiteFooter />
+    </>
   );
 }

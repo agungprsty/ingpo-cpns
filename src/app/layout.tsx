@@ -1,9 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
-import { Suspense } from "react";
-import { Motion } from "@/components/motion";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import { SITE_URL } from "@/lib/format";
 import "./globals.css";
 
@@ -29,13 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
       </head>
-      <body>
-        <a className="skip" href="#main">Langsung ke konten</a>
-        <SiteHeader />
-        <main id="main">{children}</main>
-        <SiteFooter />
-        <Suspense fallback={null}><Motion /></Suspense>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
