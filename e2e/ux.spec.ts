@@ -11,7 +11,7 @@ test("responsif: tanpa scroll horizontal, tanpa elemen keluar layar, target sent
       overflow: document.documentElement.scrollWidth - innerWidth,
       out: [...document.querySelectorAll("h1,h2,h3,p,.btn,.chip,.big,dd,li")].filter((e) => e.checkVisibility() && e.getBoundingClientRect().right > innerWidth + 1 && !e.closest(".table-scroll")).map((e) => e.textContent!.trim().slice(0, 30)),
       small: [...document.querySelectorAll("a.btn, button, input:not([type=radio]):not([type=hidden]), select, summary, .seg label, .chip, .fchip, .text-link, .foot-links a, .top-list a")]
-        .filter((e) => e.checkVisibility() && e.getBoundingClientRect().height < 44).map((e) => (e.textContent!.trim() || e.id).slice(0, 20)),
+        .filter((e) => e.checkVisibility() && !e.closest("[aria-hidden=true]") && e.getBoundingClientRect().height < 44).map((e) => (e.textContent!.trim() || e.id).slice(0, 20)), // aria-hidden: jebakan bot, bukan untuk pengguna
     }));
     expect(r, p).toEqual({ overflow: 0, out: [], small: [] });
   }

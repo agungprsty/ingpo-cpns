@@ -1,12 +1,12 @@
-import { desc, sql } from "drizzle-orm";
+import { asc, desc, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { scrapeRuns } from "@/db/schema";
+import { messages, scrapeRuns } from "@/db/schema";
 
 // Data dashboard admin: SELALU segar (tanpa "use cache"), dibaca saat request.
 const CPNS = sql`is_active and jenis_pengadaan = 'CPNS'`;
 
 export async function getDashboard() {
-  const [runs, pengadaan, fresh, perDay, perIns, quality, nonaktif, dbSize] = await Promise.all([
+  const [runs, pengadaan, fresh, perDay, perIns, quality, nonaktif, dbSize, unread] = await Promise.all([
     db.select().from(scrapeRuns).orderBy(desc(scrapeRuns.id)).limit(15),
     db.execute<{ pengadaan: string; formasi: number; kursi: number }>(
       sql`select jenis_pengadaan as pengadaan, count(*)::int as formasi, sum(jumlah)::int as kursi from formasi where is_active group by 1 order by 1`),
@@ -32,6 +32,7 @@ export async function getDashboard() {
           from formasi where ${CPNS}`),
     db.execute<{ n: number }>(sql`select count(*)::int as n from formasi where not is_active and jenis_pengadaan = 'CPNS'`),
     db.execute<{ size: string }>(sql`select pg_size_pretty(pg_database_size(current_database())) as size`),
+    unreadCount(),
   ]);
   const lastOk = runs.find((r) => r.status === "ok") ?? null;
   const now = Date.now();
@@ -55,6 +56,22 @@ export async function getDashboard() {
     quality: quality[0],
     nonaktif: nonaktif[0].n,
     dbSize: dbSize[0].size,
+    unread,
   };
 }
 export type Dashboard = Awaited<ReturnType<typeof getDashboard>>;
+
+export async function unreadCount() {
+  const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(messages).where(sql`${messages.handledAt} is null`);
+  return r.n;
+}
+
+/** Belum ditangani: semua (hingga 200), terbaru di atas. Selesai: 50 yang terakhir ditangani. */
+export async function getInbox(status: "baru" | "selesai") {
+  const q = status === "baru"
+    ? db.select().from(messages).where(sql`${messages.handledAt} is null`).orderBy(desc(messages.createdAt), asc(messages.id)).limit(200)
+    : db.select().from(messages).where(sql`${messages.handledAt} is not null`).orderBy(desc(messages.handledAt), asc(messages.id)).limit(50);
+  const [items, unread] = await Promise.all([q, unreadCount()]);
+  return { items, unread };
+}
+export type Inbox = Awaited<ReturnType<typeof getInbox>>["items"];

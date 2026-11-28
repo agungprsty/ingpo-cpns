@@ -26,5 +26,5 @@ export function formatSnapshot(d: Date | string) {
 export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 export const sameText = (a: string, b: string) => norm(a) === norm(b);
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""); // string kosong dianggap tidak diisi
 export const SSCASN_URL = "https://sscasn.bkn.go.id/daftar-formasi/";

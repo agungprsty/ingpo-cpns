@@ -16,6 +16,14 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      # Tanpa SITE_URL, build gagal dengan "Invalid URL" yang membingungkan; hentikan lebih awal dengan pesan jelas.
+      - name: cek variable SITE_URL
+        env: { SITE_URL: "${{ vars.SITE_URL }}" }
+        run: |
+          case "$SITE_URL" in
+            https://*) echo "SITE_URL=$SITE_URL" ;;
+            *) echo "::error::Variable SITE_URL belum diisi atau bukan https. Isi di Settings > Secrets and variables > Actions > Variables, contoh https://domainmu.id"; exit 1 ;;
+          esac
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4

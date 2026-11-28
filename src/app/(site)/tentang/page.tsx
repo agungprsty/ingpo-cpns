@@ -40,6 +40,8 @@ export default function Page() {
           </ul>
           <h2>Seberapa akurat</h2>
           <p>Instansi masih mengunggah formasi selama masa pendaftaran, jadi data di sini bisa tertinggal dari SSCASN. Jika ada perbedaan, yang berlaku adalah SSCASN dan pengumuman resmi instansi. Temukan data keliru? <Link href="/kontak">Laporkan lewat halaman kontak</Link>.</p>
+          <h2>Privasi</h2>
+          <p>antiCPNS mencatat halaman yang dibuka dan tautan yang diklik untuk memperbaiki situs. Pencatatan ini tanpa cookie, tanpa layanan pihak ketiga, dan tanpa menyimpan alamat IP. Pengunjung dikenali dengan kode acak yang berganti setiap hari, jadi kunjunganmu tidak bisa diikuti dari hari ke hari. Jurusan dan instansi yang kamu cari ikut tercatat dari alamat halaman. Browser yang mengaktifkan Do Not Track tidak dicatat sama sekali. Pesan dari formulir kontak disimpan hanya untuk dibalas.</p>
           <h2>Tips memakai</h2>
           <ul>
             <li>Ketik jurusan persis seperti tertulis di ijazah. Nama yang mirip belum tentu dianggap sama oleh instansi.</li>

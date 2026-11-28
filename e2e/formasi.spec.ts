@@ -178,9 +178,11 @@ test("kalkulator SKD", async ({ page }) => {
   await expect(page.locator("#c-twk")).toHaveAttribute("aria-invalid", "true");
 });
 
-test("formulir langganan & kontak: validasi dan pesan prototipe yang jujur", async ({ page }) => {
+test("formulir langganan & kontak: validasi, langganan jujur belum tersimpan, pesan kontak terkirim", async ({ page, baseURL }) => {
+  // IP acak per tes agar pembatas 5 pesan per 10 menit tidak terpicu saat tes diulang (di produksi Caddy menimpa header ini)
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.9.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` });
   const external: string[] = [];
-  page.on("request", (r) => { if (r.method() === "POST" && !r.url().includes("/_next")) external.push(r.url()); });
+  page.on("request", (r) => { if (r.method() === "POST" && new URL(r.url()).origin !== new URL(baseURL!).origin) external.push(r.url()); });
   await page.goto("/");
   await page.fill("#sub-foot-email", "bukan-email");
   await page.locator("#sub-foot button[type=submit]").click();
@@ -199,8 +201,9 @@ test("formulir langganan & kontak: validasi dan pesan prototipe yang jujur", asy
   await page.fill("#k-email", "nama@gmail.com");
   await page.fill("#k-pesan", "Data kuota formasi ini berbeda dengan SSCASN.");
   await page.locator("#form-kontak button[type=submit]").click();
-  await expect(page.locator("#form-kontak .form-status")).toContainText("belum terkirim");
-  expect(external).toEqual([]);
+  await expect(page.locator("#form-kontak .form-status")).toHaveText("Pesan terkirim. Terima kasih, balasan akan dikirim ke emailmu.");
+  await expect(page.locator("#k-pesan")).toHaveValue(""); // form dikosongkan setelah terkirim
+  expect(external).toEqual([]); // tidak ada data yang dikirim ke pihak ketiga
 });
 
 test("tema gelap tersimpan dan terbawa antar halaman", async ({ page, isMobile }) => {

@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  bigserial,
   boolean,
   index,
   integer,
@@ -62,3 +63,41 @@ export const scrapeRuns = pgTable("scrape_runs", {
   deactivated: integer(),
   error: text(),
 });
+
+/** Pesan dari formulir kontak, dibaca di dashboard admin. */
+export const messages = pgTable(
+  "messages",
+  {
+    id: serial().primaryKey(),
+    topik: text().notNull(),
+    nama: text(),
+    email: text().notNull(),
+    formasi: text(),
+    pesan: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    handledAt: timestamp({ withTimezone: true }), // null = belum ditangani
+  },
+  (t) => [index().on(t.createdAt)],
+);
+
+/**
+ * Analitik pihak pertama: tampilan halaman & klik di situs publik. Tanpa cookie dan tanpa IP:
+ * `visitor` = hash(IP + browser + kunci harian), jadi pengunjung tidak bisa dilacak lintas hari.
+ */
+export const events = pgTable(
+  "events",
+  {
+    id: bigserial({ mode: "number" }).primaryKey(),
+    ts: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    type: text().notNull(), // view | click
+    path: text().notNull(), // halaman tempat kejadian, pathname + query
+    visitor: text().notNull(),
+    device: text().notNull(), // mobile | desktop
+    ref: text(), // host situs perujuk, hanya untuk kunjungan dari luar
+    target: text(), // klik: tujuan tautan
+    label: text(), // klik: teks tombol/tautan
+    instansi: text(), // diisi server dari formasi yang dilihat atau filter instansi
+    jurusan: text(), // filter jurusan di pencarian
+  },
+  (t) => [index().on(t.ts), index().on(t.type, t.ts)],
+);

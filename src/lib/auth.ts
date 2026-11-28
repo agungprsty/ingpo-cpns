@@ -17,7 +17,8 @@ export async function requireAdmin() {
   if (!(await isAdmin())) redirect("/admin/login");
 }
 
-async function clientKey() {
+/** IP klien untuk pembatas percobaan (login admin, formulir publik). */
+export async function clientKey() {
   // Caddy menimpa X-Forwarded-For dengan IP klien asli (tidak meneruskan nilai dari klien).
   return (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "lokal";
 }
