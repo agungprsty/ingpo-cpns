@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -6,10 +7,11 @@ import { getInstansiSummaries, getStats, NEW_DAYS } from "@/lib/data";
 import { formatGaji, formatNumber, pct } from "@/lib/format";
 import { formasiUrl } from "@/lib/url";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Instansi yang membuka formasi CPNS 2026",
-  description: "Peringkat instansi yang membuka formasi CPNS 2026: jumlah kursi, bagian dari total, jumlah formasi, dan gaji.",
-};
+  description: "Daftar instansi yang membuka formasi CPNS 2026, urut dari kursi terbanyak, lengkap dengan jumlah formasi dan gaji. Data dari SSCASN.",
+  path: "/instansi",
+});
 
 export default function Page() {
   return (

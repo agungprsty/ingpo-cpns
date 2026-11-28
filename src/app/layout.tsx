@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { SITE_URL } from "@/lib/format";
+import { HOME_DESC, HOME_TITLE, OG_IMAGE, SITE_NAME } from "@/lib/seo";
 import "./globals.css";
 
 // Huruf geometris buatan studio Jakarta (identitas kota), angka tabular untuk kuota.
@@ -8,9 +9,12 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "antiCPNS: cari formasi CPNS 2026 sesuai jurusanmu", template: "%s | antiCPNS" },
-  description: "Cari formasi CPNS 2026 sesuai jurusan di ijazah dan umurmu. Data dari SSCASN, lengkap dengan jadwal seleksi dan ambang batas SKD.",
-  openGraph: { type: "website", siteName: "antiCPNS", locale: "id_ID" },
+  applicationName: SITE_NAME,
+  title: { default: HOME_TITLE, template: `%s | ${SITE_NAME}` },
+  description: HOME_DESC,
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "id_ID", title: HOME_TITLE, description: HOME_DESC, url: "/", images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
+  formatDetection: { telephone: false }, // angka kursi/gaji jangan dijadikan tautan telepon di iOS
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff" }; // warna bilah browser ponsel

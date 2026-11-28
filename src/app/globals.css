@@ -17,6 +17,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* tersembunyi dari mata, tetap dibaca pembaca layar */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--nav-h) + 12px); }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 1rem; line-height: 1.55; }
 h1, h2, h3, p, dl, dd, ul, ol, fieldset, legend { margin: 0; padding: 0; }
@@ -713,3 +715,13 @@ dialog.menu a[aria-current] { box-shadow: none; font-weight: 700; text-decoratio
   /* satuan sudah ada di label kolom; tetap dibaca pembaca layar */
   .rank-list .u { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+
+/* Beranda: pertanyaan umum, akordeon native (jawaban tetap di HTML untuk mesin pencari) */
+.faq { margin-top: 20px; border-top: 1px solid var(--ink); }
+.faq details { border-bottom: 1px solid var(--hair); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 12px 0; font-weight: 600; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; flex: none; width: 10px; height: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-3px) rotate(45deg); transition: transform .3s var(--ease); }
+.faq details[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.faq-a { padding: 0 0 18px; display: grid; gap: 4px; justify-items: start; }
+.faq-a p { color: var(--muted); max-width: 70ch; }

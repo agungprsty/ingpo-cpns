@@ -20,7 +20,7 @@ test("beranda: angka, jadwal, instansi teratas, lalu cari ke halaman hasil", asy
   await page.goto("/");
   await expect(page.locator(".site-header .brand, header .brand").first()).toHaveText("antiCPNS");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cari formasi CPNS 2026 sesuai jurusanmu");
-  await expect(page).toHaveTitle("antiCPNS: cari formasi CPNS 2026 sesuai jurusanmu");
+  await expect(page).toHaveTitle("Cari formasi CPNS 2026 sesuai jurusan | antiCPNS");
   await expect(page.locator(".site-footer")).toContainText("© 2026 antiCPNS");
   const total = Number((await page.locator(".figure .big").textContent())!.replace(/\D/g, ""));
   expect(total).toBeGreaterThan(0);
@@ -28,7 +28,9 @@ test("beranda: angka, jadwal, instansi teratas, lalu cari ke halaman hasil", asy
   await expect(page.locator(".top-list a")).toHaveCount(3);
   await expect(page.locator(".quick .chip")).toHaveCount(6);
   await expect(page.locator(".progress-wrap")).toHaveCount(0);
-  await expect(page.locator("#f-pend")).toHaveAttribute("placeholder", "S-1 Ilmu Hukum");
+  await expect(page.locator("#f-pend")).toHaveAttribute("placeholder", "Ketik jurusanmu di sini");
+  await expect(page.locator(".search label[for=f-pend]")).toHaveCSS("width", "1px"); // label tak terlihat
+  await expect(page.getByRole("combobox", { name: "Jurusan di ijazah" })).toBeVisible(); // tapi tetap jadi nama aksesibel
   await expect(page.locator(".search #f-umur")).toHaveCount(0); // umur hanya di filter halaman hasil
   await pickOption(page, "#f-pend", "informatika", /^S-1 INFORMATIKA/);
   await page.getByRole("button", { name: "Cari formasi" }).click();
@@ -102,7 +104,7 @@ test("detail: data, cek kecocokan dari pencarian terakhir, kembali ke hasil", as
   await expect(page.locator(".verdict.no")).toContainText("Umur 60 tahun tidak memenuhi");
   await expect(page.locator(".doc-list li").first()).not.toContainText("<");
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
-  expect(ld["@type"]).toBe("JobPosting");
+  expect(ld["@graph"].map((x: { "@type": string }) => x["@type"])).toEqual(["JobPosting", "BreadcrumbList"]);
   // jurusan diterima: teks biasa dipisah koma, tanpa chip
   await expect(page.locator(".block .chip")).toHaveCount(0);
   await expect(page.locator(".jurusan-text")).toContainText("S-1 INFORMATIKA");

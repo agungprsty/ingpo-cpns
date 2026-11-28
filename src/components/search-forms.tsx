@@ -25,7 +25,7 @@ export function HomeSearch({ pendidikan }: { pendidikan: Option[] }) {
         router.push(formasiUrl({ pendidikan: String(f.get("pendidikan") ?? "").trim() }));
       }}
     >
-      <Combobox id="f-pend" name="pendidikan" label="Jurusan di ijazah" placeholder="S-1 Ilmu Hukum" options={pendidikan} empty={PEND_EMPTY} clearLabel="Hapus jurusan" />
+      <Combobox id="f-pend" name="pendidikan" label="Jurusan di ijazah" hideLabel placeholder="Ketik jurusanmu di sini" options={pendidikan} empty={PEND_EMPTY} clearLabel="Hapus jurusan" />
       <div className="actions">
         <button className="btn btn-primary" type="submit">Cari formasi</button>
         <Link className="btn btn-secondary" href="/formasi">Semua formasi</Link>

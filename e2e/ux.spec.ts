@@ -157,6 +157,10 @@ test("desktop: judul dan isi sejajar satu tepi kiri, sel tabel sebaris", async (
       .filter((e) => e.checkVisibility()).map((e) => Math.round(e.getBoundingClientRect().left)));
     expect(new Set(lefts).size, `${p}: ${lefts.join(",")}`).toBe(1);
   }
+  // beranda: daftar pertanyaan umum selebar container, sama seperti section lain
+  await page.goto("/");
+  const faq = await page.evaluate(() => [".faq-sec .wrap", ".faq", ".home-band .wrap"].map((sel) => { const r = document.querySelector(sel)!.getBoundingClientRect(); return `${Math.round(r.left)}-${Math.round(r.right)}`; }));
+  expect(new Set(faq).size, faq.join(" ")).toBe(1);
   // baris pertama tiap tabel di /skd: teks semua sel berada di garis dasar yang sama
   await page.goto("/skd");
   const spread = await page.evaluate(() => [...document.querySelectorAll(".rules-table tbody tr:first-child")].map((tr) => {

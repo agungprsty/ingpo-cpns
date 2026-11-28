@@ -9,6 +9,8 @@ type Props = {
   id: string;
   name: string;
   label: string;
+  /** Label tetap dibaca pembaca layar, hanya tidak tampil. */
+  hideLabel?: boolean;
   placeholder: string;
   options: Option[];
   empty: string;
@@ -27,7 +29,7 @@ function highlight(label: string, q: string): ReactNode {
 }
 
 // Combobox yang bisa dicari, pola ARIA 1.2 (role=combobox + listbox + aria-activedescendant).
-export function Combobox({ id, name, label, placeholder, options, empty, clearLabel, strict, defaultValue = "", limit = 60, onChange }: Props) {
+export function Combobox({ id, name, label, hideLabel, placeholder, options, empty, clearLabel, strict, defaultValue = "", limit = 60, onChange }: Props) {
   const [text, setText] = useState(defaultValue);
   const [committed, setCommitted] = useState(defaultValue);
   const [open, setOpen] = useState(false);
@@ -63,7 +65,7 @@ export function Combobox({ id, name, label, placeholder, options, empty, clearLa
 
   return (
     <div className={`cb${open ? " open" : ""}${text ? " has-value" : ""}`}>
-      <label className="lbl" htmlFor={id} id={`${id}-lbl`}>{label}</label>
+      <label className={hideLabel ? "vh" : "lbl"} htmlFor={id} id={`${id}-lbl`}>{label}</label>
       <div className="cb-box">
         <input
           className="input"

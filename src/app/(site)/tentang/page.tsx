@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getStats } from "@/lib/data";
 import { formatNumber, formatSnapshot } from "@/lib/format";
 
-export const metadata: Metadata = {
-  title: "Tentang dan sumber data",
-  description: "Tentang antiCPNS, sumber data formasi CPNS, seberapa akurat datanya, dan pernyataan bukan situs resmi.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Tentang antiCPNS dan sumber data",
+  description: "antiCPNS membantu pelamar mencari formasi CPNS 2026 dari data publik SSCASN. Baca sumber data, seberapa akurat, dan pernyataan bukan situs resmi.",
+  path: "/tentang",
+});
 
 async function DataLine() {
   await connection();

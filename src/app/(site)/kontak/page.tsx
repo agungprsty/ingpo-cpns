@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ContactForm, SubscribeForm } from "@/components/forms";
 import { getOptions } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Kontak",
   description: "Hubungi antiCPNS untuk koreksi data, saran, atau kerja sama. Untuk masalah akun SSCASN, hubungi Helpdesk SSCASN.",
-};
+  path: "/kontak",
+});
 
 const ROUTES = [
   { title: "Akun, lupa kata sandi, verifikasi, atau kendala pendaftaran", text: "Hanya bisa ditangani BKN melalui layanan resmi SSCASN.", href: "https://helpdesk-sscasn.bkn.go.id", cta: "Buka Helpdesk SSCASN", primary: true },

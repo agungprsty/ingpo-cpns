@@ -7,15 +7,44 @@ import { FormasiFilters, SortSelect } from "@/components/search-forms";
 import { jenisLabel, JENIS_ORDER } from "@/lib/cpns";
 import { getOptions, getStats, PAGE, parseSearchParams, searchFormasi, type SearchParams } from "@/lib/data";
 import { formatNumber, formatSnapshot } from "@/lib/format";
+import { pageMeta } from "@/lib/seo";
 import { formasiUrl } from "@/lib/url";
 
 export async function generateMetadata({ searchParams }: PageProps<"/formasi">): Promise<Metadata> {
   const p = parseSearchParams(await searchParams);
-  return {
-    title: p.pendidikan ? `Formasi CPNS 2026 untuk ${p.pendidikan}` : "Cari formasi CPNS 2026",
-    description: "Saring formasi CPNS 2026 berdasarkan jurusan, umur, instansi, dan jenis formasi. Data dari SSCASN.",
-    alternates: { canonical: "/formasi" },
-  };
+  const filters = (["pendidikan", "umur", "instansi", "jenis"] as const).filter((k) => p[k]);
+  // Yang diindeks: daftar semua formasi, atau tepat satu filter jurusan/instansi yang dikenal (urut/n ikut canonical bersih).
+  if (filters.length === 0) {
+    const s = await getStats();
+    return pageMeta({
+      title: "Daftar formasi CPNS 2026 dari SSCASN",
+      description: `${formatNumber(s.formasi)} formasi CPNS 2026 dengan ${formatNumber(s.kursi)} kursi dari ${s.instansi} instansi. Saring berdasarkan jurusan di ijazah, umur, instansi, dan jenis formasi.`,
+      path: "/formasi",
+    });
+  }
+  const opts = await getOptions();
+  const P = p.pendidikan?.toUpperCase();
+  const single = filters.length === 1 && (P ? opts.pendidikan.some((o) => o.value === P) : !!p.instansi && opts.instansi.some((o) => o.value === p.instansi));
+  if (single) {
+    const r = await searchFormasi(P ? { pendidikan: P } : { instansi: p.instansi });
+    const path = formasiUrl(P ? { pendidikan: P } : { instansi: p.instansi });
+    return P
+      ? pageMeta({
+          title: `Formasi CPNS 2026 jurusan ${P}`,
+          description: `${formatNumber(r.total)} formasi CPNS 2026 dengan ${formatNumber(r.kursi)} kursi menerima lulusan ${P}. Lihat instansi, gaji, batas usia, dan syaratnya. Data dari SSCASN.`,
+          path, index: r.total > 0,
+        })
+      : pageMeta({
+          title: `Formasi CPNS 2026 ${p.instansi}`,
+          description: `${p.instansi} membuka ${formatNumber(r.total)} formasi CPNS 2026 dengan ${formatNumber(r.kursi)} kursi. Lihat jabatan, jurusan yang diterima, gaji, dan batas usia.`,
+          path, index: r.total > 0,
+        });
+  }
+  return pageMeta({
+    title: P ? `Formasi CPNS 2026 untuk ${P}` : "Hasil pencarian formasi CPNS 2026",
+    description: "Hasil saringan formasi CPNS 2026 berdasarkan jurusan, umur, instansi, dan jenis formasi. Data dari SSCASN.",
+    path: "/formasi", index: false,
+  });
 }
 
 export default function Page({ searchParams }: PageProps<"/formasi">) {

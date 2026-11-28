@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+import { SKD_UMUM } from "@/lib/cpns";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -7,10 +9,12 @@ import { getOptions } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 import { formasiUrl } from "@/lib/url";
 
-export const metadata: Metadata = {
-  title: "SKD CPNS 2026: ambang batas dan kalkulator",
-  description: "Format SKD CPNS 2026, ambang batas per jenis formasi menurut KepmenPANRB 674/2026, dan kalkulator nilai tryout.",
-};
+const U = SKD_UMUM;
+export const metadata: Metadata = pageMeta({
+  title: "Ambang batas SKD CPNS 2026 dan kalkulator nilai",
+  description: `Ambang batas SKD CPNS 2026 formasi umum: TWK ${U.twk}, TIU ${U.tiu}, TKP ${U.tkp}. Format 110 soal, ambang tiap jenis formasi menurut KepmenPANRB 674/2026, dan kalkulator nilai tryout.`,
+  path: "/skd",
+});
 
 const RULES = [
   ["UMUM", "Umum", "TWK minimal 65, TIU minimal 80, dan TKP minimal 166"],

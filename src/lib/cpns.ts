@@ -56,8 +56,9 @@ export const jenisLabel = (j: string) => JENIS_LABEL[j] ?? j;
 export type SkdScores = { twk: number; tiu: number; tkp: number };
 export const SKD_MAX: SkdScores = { twk: 150, tiu: 175, tkp: 225 };
 type Rule = { each: SkdScores } | { total: number; tiu: number };
+export const SKD_UMUM: SkdScores = { twk: 65, tiu: 80, tkp: 166 };
 export const SKD_RULES: Record<string, Rule> = {
-  "UMUM": { each: { twk: 65, tiu: 80, tkp: 166 } },
+  "UMUM": { each: SKD_UMUM },
   "LULUSAN TERBAIK": { total: 311, tiu: 85 },
   "PENYANDANG DISABILITAS": { total: 286, tiu: 60 },
   "PUTRA/PUTRI PAPUA": { total: 286, tiu: 60 },

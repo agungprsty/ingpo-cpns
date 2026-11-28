@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Roadmap } from "@/components/roadmap";
-import { scheduleSummary, todayWIB } from "@/lib/cpns";
+import { PHASES, scheduleSummary, todayWIB } from "@/lib/cpns";
 import { getDokumenFrequency, getStats } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 
-export const metadata: Metadata = {
-  title: "Jadwal seleksi CASN 2026",
-  description: "Roadmap jadwal seleksi CASN 2026 dari pendaftaran sampai pengumuman akhir, lengkap dengan persiapan tiap tahap.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Jadwal CPNS 2026: pendaftaran sampai pengumuman",
+  description: `Jadwal seleksi CPNS 2026. Pendaftaran ${PHASES[0].date}, SKD ${PHASES[2].date}, pengumuman akhir ${PHASES[4].date}. Lengkap dengan persiapan tiap tahap.`,
+  path: "/jadwal",
+});
 
 const PREP: { name: string; when: string; points: React.ReactNode[] }[] = [
   { name: "Pendaftaran", when: "27 Nov s.d. 15 atau 21 Des 2026", points: [

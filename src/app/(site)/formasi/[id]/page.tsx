@@ -5,19 +5,28 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { BackToResults, FitCheck } from "@/components/detail-client";
 import { FormasiRow } from "@/components/formasi-row";
-import { jenisLabel, ruleText } from "@/lib/cpns";
+import { jenisLabel, PHASES, ruleText } from "@/lib/cpns";
 import { getFormasi, getOptions, getSimilar, type FormasiDetail } from "@/lib/data";
 import { formatGaji, formatNumber, formatUsia, sameText, SITE_URL, SSCASN_URL } from "@/lib/format";
+import { ldJson, pageMeta } from "@/lib/seo";
 import { formasiUrl } from "@/lib/url";
 
 export async function generateMetadata({ params }: PageProps<"/formasi/[id]">): Promise<Metadata> {
   const f = await getFormasi((await params).id);
   if (!f) return { title: "Formasi tidak ditemukan" };
-  return {
-    title: `${f.namaJabatan}, ${f.instansi}`,
-    description: `Formasi CPNS ${f.namaJabatan} di ${f.instansi}. ${formatNumber(f.jumlah)} kursi.${f.pendidikan.length ? ` Jurusan: ${f.pendidikan.slice(0, 5).join(", ")}.` : ""}`,
-    alternates: { canonical: `/formasi/${f.id}` },
-  };
+  const gaji = formatGaji(f.penghasilanMin, f.penghasilanMax);
+  const usia = formatUsia(f.usiaMin, f.usiaMax);
+  const jur = f.pendidikan.length > 4 ? `${f.pendidikan.slice(0, 4).join(", ")}, dan ${f.pendidikan.length - 4} jurusan lain` : f.pendidikan.join(", ");
+  return pageMeta({
+    title: `${f.namaJabatan} di ${f.instansi}, CPNS 2026`,
+    description: [
+      `${formatNumber(f.jumlah)} kursi CPNS 2026 untuk ${f.namaJabatan} di ${sameText(f.lokasiFormasi, f.instansi) ? f.instansi : `${f.instansi}, ${f.lokasiFormasi}`}.`,
+      gaji && `Gaji ${gaji} per bulan.`, usia && `Usia ${usia}.`, jur && `Jurusan: ${jur}.`,
+      "Cek kecocokan ijazah dan umurmu.",
+    ].filter(Boolean).join(" "),
+    path: `/formasi/${f.id}`,
+    index: f.isActive, // formasi yang sudah hilang dari SSCASN tidak perlu muncul di Google
+  });
 }
 
 export default function Page({ params }: PageProps<"/formasi/[id]">) {
@@ -37,7 +46,7 @@ async function Detail({ id }: { id: string }) {
   const usia = formatUsia(f.usiaMin, f.usiaMax);
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(f) }} />
+      {f.isActive && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(f) }} />}
       <section className="detail-head alt">
         <div className="wrap">
           <nav aria-label="Jejak halaman">
@@ -98,20 +107,31 @@ async function Detail({ id }: { id: string }) {
 }
 
 function jsonLd(f: FormasiDetail) {
-  const data = {
-    "@context": "https://schema.org",
+  const url = `${SITE_URL}/formasi/${f.id}`;
+  const daftar = PHASES[0];
+  const job = {
     "@type": "JobPosting",
     title: f.namaJabatan,
-    description: f.jobdesc || `Formasi CPNS ${f.namaJabatan} di ${f.instansi}, ${f.lokasiFormasi}.`,
+    description: [f.jobdesc || `Formasi CPNS ${f.namaJabatan} di ${f.instansi}, ${f.lokasiFormasi}.`, f.pendidikan.length ? `Kualifikasi pendidikan: ${f.pendidikan.join(", ")}.` : ""].filter(Boolean).join(" "),
     datePosted: new Date(f.firstSeenAt).toISOString().slice(0, 10),
+    validThrough: `${daftar.endMax ?? daftar.end}T23:59:59+07:00`, // batas terakhir pendaftaran yang diumumkan
     employmentType: "FULL_TIME",
+    directApply: false, // pendaftaran di SSCASN, bukan di situs ini
     hiringOrganization: { "@type": "GovernmentOrganization", name: f.instansi },
     jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: f.lokasiFormasi, addressCountry: "ID" } },
     totalJobOpenings: f.jumlah,
-    url: `${SITE_URL}/formasi/${f.id}`,
+    url,
     ...(f.penghasilanMin != null && {
       baseSalary: { "@type": "MonetaryAmount", currency: "IDR", value: { "@type": "QuantitativeValue", minValue: f.penghasilanMin, maxValue: f.penghasilanMax ?? f.penghasilanMin, unitText: "MONTH" } },
     }),
   };
-  return JSON.stringify(data).replace(/</g, "\\u003c"); // cegah </script> injection dari data sumber
+  const crumbs = {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { name: "Cari formasi", item: `${SITE_URL}/formasi` },
+      { name: f.instansi, item: SITE_URL + formasiUrl({ instansi: f.instansi }) },
+      { name: f.namaJabatan, item: url },
+    ].map((c, i) => ({ "@type": "ListItem", position: i + 1, ...c })),
+  };
+  return ldJson({ "@context": "https://schema.org", "@graph": [job, crumbs] });
 }

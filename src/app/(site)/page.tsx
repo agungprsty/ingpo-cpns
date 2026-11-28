@@ -3,10 +3,31 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { MiniRoad } from "@/components/roadmap";
 import { HomeSearch } from "@/components/search-forms";
-import { days, PHASES, regStatus, scheduleSummary, todayWIB } from "@/lib/cpns";
+import type { Metadata } from "next";
+import { days, PHASES, regStatus, scheduleSummary, SKD_UMUM, tgl, todayWIB } from "@/lib/cpns";
 import { getOptions, getStats } from "@/lib/data";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, SITE_URL } from "@/lib/format";
+import { HOME_DESC, HOME_TITLE, ldJson, pageMeta, SITE_NAME } from "@/lib/seo";
 import { formasiUrl } from "@/lib/url";
+
+export const metadata: Metadata = pageMeta({ title: { absolute: HOME_TITLE }, description: HOME_DESC, path: "/" });
+
+type Faq = { q: string; a: string; link?: [string, string] };
+
+// Pertanyaan pelamar baru. Jawaban dirakit dari data situs (jadwal, statistik, aturan SKD), bukan teks lepas.
+function faqs(stats: { formasi: number; kursi: number; instansi: number }): Faq[] {
+  const d = PHASES[0];
+  const tahap = new Intl.ListFormat("id", { type: "conjunction" }).format(PHASES.map((ph) => `${ph.name} ${ph.date}`));
+  return [
+    { q: "Kapan pendaftaran CPNS 2026 dibuka dan ditutup?", a: `Pendaftaran CPNS 2026 dibuka di SSCASN mulai ${tgl(d.start)}. Paling cepat ditutup ${tgl(d.end)} dan bisa diperpanjang sampai ${tgl(d.endMax ?? d.end)}, jadi pantau pengumuman resmi di SSCASN.`, link: ["/jadwal", "Lihat jadwal lengkap"] },
+    { q: "Berapa formasi CPNS 2026 yang sudah dibuka?", a: `Saat ini ${formatNumber(stats.formasi)} formasi dengan ${formatNumber(stats.kursi)} kursi dari ${stats.instansi} instansi sudah tampil di SSCASN. Jumlahnya masih bisa bertambah karena instansi mengunggah formasi selama masa pendaftaran.`, link: ["/instansi", "Lihat instansi yang membuka formasi"] },
+    { q: "Bagaimana cara mencari formasi CPNS yang sesuai jurusan?", a: "Ketik jurusan persis seperti tertulis di ijazah pada kotak pencarian di atas. Hasilnya bisa disaring lagi dengan umur, instansi, dan jenis formasi. Tiap formasi menampilkan jurusan yang diterima, batas usia, dan gaji.", link: ["/formasi", "Cari formasi"] },
+    { q: "Apa saja tahapan seleksi CPNS 2026?", a: `Tahapannya berurutan: ${tahap}.`, link: ["/jadwal", "Lihat persiapan tiap tahap"] },
+    { q: "Berapa nilai ambang batas SKD CPNS 2026?", a: `Untuk formasi umum, peserta wajib mencapai TWK ${SKD_UMUM.twk}, TIU ${SKD_UMUM.tiu}, dan TKP ${SKD_UMUM.tkp} sekaligus. Formasi lulusan terbaik, penyandang disabilitas, dan putra/putri Papua memakai ambang batas total yang berbeda.`, link: ["/skd", "Hitung nilai tryout-mu"] },
+    { q: "Apakah pendaftaran CPNS 2026 berbayar?", a: "Tidak. Pendaftaran CPNS gratis dan hanya melalui situs resmi sscasn.bkn.go.id. Waspadai pihak yang meminta bayaran atau menjanjikan kelulusan." },
+    { q: "Apakah antiCPNS situs resmi BKN?", a: "Bukan. antiCPNS adalah alat bantu gratis yang merangkum data publik SSCASN. Selalu cocokkan informasi di sini dengan SSCASN dan pengumuman resmi instansi sebelum mendaftar.", link: ["/tentang", "Tentang sumber data"] },
+  ];
+}
 
 export default function Home() {
   return (
@@ -22,6 +43,14 @@ async function HomeContent() {
   const [stats, opts] = await Promise.all([getStats(), getOptions()]);
   const pendOpts = opts.pendidikan.map((o) => ({ value: o.value, label: o.value, meta: `${formatNumber(o.kursi)} kursi` }));
   const daftar = PHASES[0];
+  const faq = faqs(stats);
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", name: SITE_NAME, url: SITE_URL, inLanguage: "id-ID", description: HOME_DESC },
+      { "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+    ],
+  };
   const regOpen = today >= daftar.start && today <= daftar.end;
   return (
     <>
@@ -81,6 +110,24 @@ async function HomeContent() {
           <Link className="text-link" href="/instansi">Bandingkan semua instansi</Link>
         </section>
       </div>
+
+      <section className="section faq-sec" aria-labelledby="faq-title">
+        <div className="wrap">
+          <h2 id="faq-title" className="h reveal">Pertanyaan umum seputar CPNS 2026</h2>
+          <div className="faq reveal" style={{ ["--i" as string]: 1 }}>
+            {faq.map((f) => (
+              <details key={f.q}>
+                <summary>{f.q}</summary>
+                <div className="faq-a">
+                  <p>{f.a}</p>
+                  {f.link && <Link className="text-link" href={f.link[0]}>{f.link[1]}</Link>}
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
     </>
   );
 }
