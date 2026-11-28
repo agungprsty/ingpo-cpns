@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.github
+.env*
+!.env.example
+compose*.yml
+Caddyfile
+ops
+*.md
+e2e
+playwright-report
+test-results

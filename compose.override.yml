@@ -1,0 +1,4 @@
+# Hanya untuk dev lokal — JANGAN disalin ke VPS (deploy hanya mengirim compose.yml + Caddyfile).
+services:
+  db:
+    ports: ["127.0.0.1:5432:5432"]

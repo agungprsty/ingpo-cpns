@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ingpo-cpns
 
-## Getting Started
+Cari formasi CPNS & PPPK berdasarkan jurusan, instansi, lokasi, dan umur. Data dari SSCASN BKN, diperbarui otomatis.
 
-First, run the development server:
+## Dev lokal
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env            # isi POSTGRES_PASSWORD, DATABASE_URL, CRON_SECRET
+docker compose up -d db         # Postgres di 127.0.0.1:5432 (via compose.override.yml)
+pnpm install
+pnpm dev                        # migrasi DB jalan otomatis saat server start
+
+# isi data dari SSCASN
+curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/internal/scrape
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Perintah | Fungsi |
+|---|---|
+| `pnpm test` | Test parser dengan fixture asli SSCASN (`node --test`) |
+| `pnpm lint` | ESLint |
+| `pnpm db:generate` | Buat file migrasi baru setelah mengubah `src/db/schema.ts` |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Struktur
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/scraper/normalize.ts      validasi (zod) + normalisasi response SSCASN — fungsi murni, dites
+src/scraper/run.ts            fetch → validasi → pengaman 50% → upsert → nonaktifkan yang hilang
+src/app/api/internal/scrape   endpoint scraper (Bearer CRON_SECRET, diblokir Caddy dari internet)
+src/lib/data.ts               semua query DB, di-cache ("use cache") + tag "formasi"
+src/instrumentation*.ts       migrasi otomatis saat server start
+ops/                          script cron scraper + backup untuk VPS
+```
 
-## Learn More
+## Setup VPS (sekali)
 
-To learn more about Next.js, take a look at the following resources:
+1. Ubuntu LTS, user non-root dengan SSH key, `ufw allow 22,80,443/tcp`, install Docker + compose plugin.
+2. `sudo mkdir -p /opt/ingpo-cpns /opt/backup && sudo chown $USER /opt/ingpo-cpns /opt/backup`
+3. Buat `/opt/ingpo-cpns/.env` dari `.env.example` (password kuat, `CRON_SECRET=$(openssl rand -hex 32)`,
+   `SITE_DOMAIN`, `NEXT_PUBLIC_SITE_URL`, `APP_IMAGE=ghcr.io/<owner>/ingpo-cpns:latest`). `DATABASE_URL` tidak perlu.
+4. DNS A record domain (dan `www`) → IP VPS.
+5. Jika package GHCR private: `echo <PAT read:packages> | docker login ghcr.io -u <user> --password-stdin`.
+6. Di GitHub repo → Settings:
+   - Secrets: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` (private key khusus deploy)
+   - Variables: `SITE_URL` (mis. `https://ingpo-cpns.id`)
+7. Push ke `main` → Actions build image → GHCR → deploy ke VPS.
+8. Crontab di VPS (`crontab -e`):
+   ```
+   */30 * * * * /opt/ingpo-cpns/ops/scrape.sh >> /opt/ingpo-cpns/scrape.log 2>&1
+   0 3 * * *    /opt/ingpo-cpns/ops/backup.sh >> /opt/ingpo-cpns/backup.log 2>&1
+   ```
+9. Jalankan `ops/scrape.sh` sekali manual untuk isi data awal.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Rollback:** `cd /opt/ingpo-cpns && APP_IMAGE=ghcr.io/<owner>/ingpo-cpns:<sha-lama> docker compose up -d app`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Cek kesehatan scraper:**
+`docker compose exec db psql -U ingpo -c "select id,status,fetched,inserted,deactivated,error,finished_at from scrape_runs order by id desc limit 5"`

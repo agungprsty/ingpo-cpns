@@ -1,0 +1,222 @@
+{
+ "status": 200,
+ "error": false,
+ "message": "success",
+ "data": [
+  {
+   "id": "64f5bb1d-c159-11f1-bd99-005056b4a4bf",
+   "event_id": "01a10b29-e7be-70f1-bf52-9abbb8d40000",
+   "nama_event": "Seleksi CASN Guru Agama Sekolah Rakyat 2026",
+   "rekrutmen_id": "01a10b2b-fb2d-70d7-ad72-b1736a4b86dd",
+   "instansi": "Kementerian Sosial",
+   "jenis_pengadaan": "PPPK Guru",
+   "jenis_formasi": "UMUM",
+   "periode": 1,
+   "jabatan_kode": "JF0000418-79",
+   "nama_jabatan": "Guru Ahli Pertama - GURU AGAMA BUDHA DAN BUDI PEKERTI",
+   "group_pendidikan": null,
+   "nama_pendidikan": null,
+   "lokasi_formasi": "Kab. Temanggung",
+   "is_disabilitas": null,
+   "jumlah": 1,
+   "usia_min": 20,
+   "usia_max": 50,
+   "jobdesc": null,
+   "penghasilan_min": null,
+   "penghasilan_max": null,
+   "is_butuh_str": null,
+   "persyaratan": [
+    {
+     "id": "06a7aaab-c159-11f1-bd99-005056b4a4bf",
+     "nama": "Pasfoto formal berwarna dan terbaru paling lama 6 (enam) bulan terakhir ukuran 4 x 6 dengan ketentuan berlatar belakang merah, berpakaian rapi menggunakan kemeja, wajah terlihat jelas, menghadap ke depan, seorang diri, dan bukan swafoto.",
+     "mandatory": 1,
+     "jenis_formasi_id": null,
+     "jenis_formasi_nama": null,
+     "jabatan_id": null,
+     "lokasi_formasi_id": null
+    },
+    {
+     "id": "06a7aacc-c159-11f1-bd99-005056b4a4bf",
+     "nama": "Ijazah asli (bukan legalisir) sesuai dengan kualifikasi pendidikan dan persyaratan pada formasi jabatan yang dilamar. Bagi lulusan perguruan tinggi luar negeri wajib melampirkan ijazah yang telah disetarakan oleh Kementerian yang membidangi Pendidikan Tinggi atau yang membidangi Pendidikan Tinggi Agama (Scan berwarna)",
+     "mandatory": 1,
+     "jenis_formasi_id": null,
+     "jenis_formasi_nama": null,
+     "jabatan_id": null,
+     "lokasi_formasi_id": null
+    }
+   ]
+  },
+  {
+   "id": "066a9228-4f28-47df-9402-8b4619ad82cf",
+   "event_id": "01a1f6d0-b9de-7098-8ffc-ea929f5ad285",
+   "nama_event": "Seleksi CASN Nasional 2026",
+   "rekrutmen_id": "2ebb3c6a-e7db-11f1-961f-005056b4b9fa",
+   "instansi": "Badan Pemeriksa Keuangan",
+   "jenis_pengadaan": "CPNS",
+   "jenis_formasi": "UMUM",
+   "periode": 1,
+   "jabatan_kode": "JF0041264",
+   "nama_jabatan": "Pemeriksa Ahli Pertama",
+   "group_pendidikan": "Diploma IV | S-1/Sarjana",
+   "nama_pendidikan": "S-1 AKUNTANSI | D-IV AKUNTANSI SEKTOR PUBLIK",
+   "lokasi_formasi": "Regional Kalimantan",
+   "is_disabilitas": "0",
+   "jumlah": 7,
+   "usia_min": 18,
+   "usia_max": 35,
+   "jobdesc": "Melakukan kegiatan pemeriksaan pengelolaan dan tanggung jawab keuangan negara (pemeriksaan keuangan, pemeriksaan kinerja, dan pemeriksaan dengan tujuan tertentu, maupun pemeriksaan investigatif) dan kegiatan lain yang terkait dengan pemeriksaan, berdasarkan rencana dan program yang telah ditetapkan untuk pemeriksaan pada entitas, sesuai arahan Kepala Satuan Kerja serta mengacu kepada ketentuan dan/atau pedoman pemeriksaan yang telah ditetapkan, guna memperoleh hasil pemeriksaan yang akurat.",
+   "penghasilan_min": 18000000,
+   "penghasilan_max": 19000000,
+   "is_butuh_str": null,
+   "persyaratan": [
+    {
+     "id": "238c072f-ed31-4350-a54d-e9c355058e74",
+     "nama": "Surat pernyataan bermeterai yang menerangkan bahwa pelamar bebas dari permasalahan hukum, kondisi kesehatan, serta kesediaan tidak mengajukan mutasi.",
+     "mandatory": 1,
+     "jenis_formasi_id": null,
+     "jenis_formasi_nama": null,
+     "jabatan_id": null,
+     "lokasi_formasi_id": null
+    },
+    {
+     "id": "de3d96a6-e980-11f1-bd99-005056b4a4bf",
+     "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK) atau nilai bagi lulusan SMA/sederajat. Bagi pelamar lulusan perguruan tinggi dalam negeri, wajib melampirkan sertifikat atau tangkapan layar (screen capture) akreditasi perguruan tinggi dan/atau program studi pada saat kelulusan dari PDDikti/BAN-PT/LAM. Bagi pelamar lulusan perguruan tinggi luar negeri, wajib melampirkan surat penyetaraan ijazah dan konversi nilai IPK yang diterbitkan oleh kementerian yang membidangi pendidikan tinggi. Seluruh dokumen digabung dalam 1 (satu) dokumen (Scan berwarna).",
+     "mandatory": 1,
+     "jenis_formasi_id": null,
+     "jenis_formasi_nama": null,
+     "jabatan_id": null,
+     "lokasi_formasi_id": null
+    }
+   ]
+  },
+  {
+   "id": "23451537-631e-4388-af1a-8627dcc80e57",
+   "event_id": "01a1f6d0-b9de-7098-8ffc-ea929f5ad285",
+   "nama_event": "Seleksi CASN Nasional 2026",
+   "rekrutmen_id": "2ebb3c6a-e7db-11f1-961f-005056b4b9fa",
+   "instansi": "Badan Pemeriksa Keuangan",
+   "jenis_pengadaan": "CPNS",
+   "jenis_formasi": "PENYANDANG DISABILITAS",
+   "periode": 1,
+   "jabatan_kode": "JP4103067",
+   "nama_jabatan": "PENGOLAH DATA DAN INFORMASI",
+   "group_pendidikan": "Diploma III/Sarjana Muda",
+   "nama_pendidikan": "D-III AKUNTANSI SEKTOR PUBLIK | D-III AKUNTANSI | D-III MANAJEMEN | D-III ADMINISTRASI BISNIS | D-III ADMINISTRASI NEGARA | D-III ADMINISTRASI PUBLIK",
+   "lokasi_formasi": "Regional Sumatera",
+   "is_disabilitas": "1",
+   "jumlah": 4,
+   "usia_min": 18,
+   "usia_max": 35,
+   "jobdesc": "Melaksanakan kegiatan pengelolaan, verifikasi dan penyusunan terhadap data, informasi dan laporan berdasarkan standar, sistem, dan prosedur yang berlaku guna mendukung tersedianya data dan informasi yang akurat dalam pelaksanaan tugas kedinasan pada lingkup satuan kerja.",
+   "penghasilan_min": 13000000,
+   "penghasilan_max": 14000000,
+   "is_butuh_str": null,
+   "persyaratan": [
+    {
+     "id": "238c072f-ed31-4350-a54d-e9c355058e74",
+     "nama": "Surat pernyataan bermeterai yang menerangkan bahwa pelamar bebas dari permasalahan hukum, kondisi kesehatan, serta kesediaan tidak mengajukan mutasi.",
+     "mandatory": 1,
+     "jenis_formasi_id": null,
+     "jenis_formasi_nama": null,
+     "jabatan_id": null,
+     "lokasi_formasi_id": null
+    },
+    {
+     "id": "de3d96a6-e980-11f1-bd99-005056b4a4bf",
+     "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK) atau nilai bagi lulusan SMA/sederajat. Bagi pelamar lulusan perguruan tinggi dalam negeri, wajib melampirkan sertifikat atau tangkapan layar (screen capture) akreditasi perguruan tinggi dan/atau program studi pada saat kelulusan dari PDDikti/BAN-PT/LAM. Bagi pelamar lulusan perguruan tinggi luar negeri, wajib melampirkan surat penyetaraan ijazah dan konversi nilai IPK yang diterbitkan oleh kementerian yang membidangi pendidikan tinggi. Seluruh dokumen digabung dalam 1 (satu) dokumen (Scan berwarna).",
+     "mandatory": 1,
+     "jenis_formasi_id": null,
+     "jenis_formasi_nama": null,
+     "jabatan_id": null,
+     "lokasi_formasi_id": null
+    }
+   ]
+  },
+  {
+   "id": "6a25ee16-0bc3-448f-9778-0f422b747425",
+   "event_id": "01a1f6d0-b9de-7098-8ffc-ea929f5ad285",
+   "nama_event": "Seleksi CASN Nasional 2026",
+   "rekrutmen_id": "2ebb3c64-e7db-11f1-961f-005056b4b9fa",
+   "instansi": "Kejaksaan Republik Indonesia",
+   "jenis_pengadaan": "CPNS",
+   "jenis_formasi": "LULUSAN TERBAIK",
+   "periode": 1,
+   "jabatan_kode": "JF0004910",
+   "nama_jabatan": "Jaksa Ahli Pertama",
+   "group_pendidikan": "S-1/Sarjana",
+   "nama_pendidikan": "S-1 HUKUM | S-1 ILMU HUKUM",
+   "lokasi_formasi": "Kejaksaan Agung Jakarta",
+   "is_disabilitas": "0",
+   "jumlah": 60,
+   "usia_min": 18,
+   "usia_max": 24,
+   "jobdesc": "Melaksanakan tugas dan kewenangan di bidang penuntutan, pelaksanaan penetapan hakim dan putusan pengadilan, serta kewenangan lainnya sesuai dengan ketentuan peraturan perundang-undangan.",
+   "penghasilan_min": 10626570,
+   "penghasilan_max": 11233828,
+   "is_butuh_str": null,
+   "persyaratan": [
+    {
+     "id": "02bc7257-be4c-4278-88a2-b3357a115c4f",
+     "nama": "Sertifikat asli TOEFL iBT, TOEFL PBT (Prediction), TOEFL CBT, IELTS, atau TOEIC yang masih berlaku, diterbitkan oleh lembaga resmi, dan ditandatangani oleh pejabat yang berwenang.",
+     "mandatory": 1,
+     "jenis_formasi_id": null,
+     "jenis_formasi_nama": null,
+     "jabatan_id": null,
+     "lokasi_formasi_id": null
+    },
+    {
+     "id": "7ab38bbd-1696-4298-8d0c-0a7d91a620f1",
+     "nama": "Surat Keterangan Belum Pernah Menikah yang diterbitkan oleh Lurah atau Kepala Desa sesuai dengan wilayah alamat kependudukan yang tercantum pada KTP pelamar.",
+     "mandatory": 1,
+     "jenis_formasi_id": null,
+     "jenis_formasi_nama": null,
+     "jabatan_id": "5de0e666-0fa0-4685-972d-511d5d68b31f",
+     "lokasi_formasi_id": "d7ea3a84-52dc-4a02-a271-dd19d19e4e55"
+    }
+   ]
+  },
+  {
+   "id": "1908efe0-e07e-438a-a92c-d56ec29a6509",
+   "event_id": "01a1f6d0-b9de-7098-8ffc-ea929f5ad285",
+   "nama_event": "Seleksi CASN Nasional 2026",
+   "rekrutmen_id": "2ebb3c64-e7db-11f1-961f-005056b4b9fa",
+   "instansi": "Kejaksaan Republik Indonesia",
+   "jenis_pengadaan": "CPNS",
+   "jenis_formasi": "UMUM",
+   "periode": 1,
+   "jabatan_kode": "JF0000508",
+   "nama_jabatan": "Dokter Ahli Pertama",
+   "group_pendidikan": "S-2",
+   "nama_pendidikan": "PROFESI DOKTER SPESIALIS UROLOGI",
+   "lokasi_formasi": "Kejaksaan Agung Jakarta",
+   "is_disabilitas": "0",
+   "jumlah": 2,
+   "usia_min": 18,
+   "usia_max": 40,
+   "jobdesc": "Melaksanakan pelayanan kesehatan sesuai dengan bidang spesialisasi atau subspesialisasi melalui pemeriksaan, diagnosis, penatalaksanaan, serta upaya promotif, preventif, kuratif, dan rehabilitatif.",
+   "penghasilan_min": 9153520,
+   "penghasilan_max": 9153520,
+   "is_butuh_str": "1",
+   "persyaratan": [
+    {
+     "id": "02bc7257-be4c-4278-88a2-b3357a115c4f",
+     "nama": "Sertifikat asli TOEFL iBT, TOEFL PBT (Prediction), TOEFL CBT, IELTS, atau TOEIC yang masih berlaku, diterbitkan oleh lembaga resmi, dan ditandatangani oleh pejabat yang berwenang.",
+     "mandatory": 1,
+     "jenis_formasi_id": null,
+     "jenis_formasi_nama": null,
+     "jabatan_id": null,
+     "lokasi_formasi_id": null
+    },
+    {
+     "id": "8ad9d44a-3aa7-43e9-b9bc-76331167ade9",
+     "nama": "Surat Keterangan Dokter yang memuat hasil pengukuran tinggi badan, berat badan, dan perhitungan Body Mass Index (BMI), yang ditandatangani oleh dokter yang berstatus Pegawai Negeri Sipil (PNS) dengan mencantumkan Nomor Induk Pegawai (NIP).",
+     "mandatory": 1,
+     "jenis_formasi_id": "1",
+     "jenis_formasi_nama": "UMUM",
+     "jabatan_id": null,
+     "lokasi_formasi_id": null
+    }
+   ]
+  }
+ ]
+}

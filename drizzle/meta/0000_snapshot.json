@@ -1,0 +1,307 @@
+{
+  "id": "cb76fc16-74d5-42de-8a97-1208a1168567",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.formasi": {
+      "name": "formasi",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "event_id": {
+          "name": "event_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nama_event": {
+          "name": "nama_event",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "instansi": {
+          "name": "instansi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "instansi_slug": {
+          "name": "instansi_slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jenis_pengadaan": {
+          "name": "jenis_pengadaan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jenis_formasi": {
+          "name": "jenis_formasi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jabatan_kode": {
+          "name": "jabatan_kode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nama_jabatan": {
+          "name": "nama_jabatan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lokasi_formasi": {
+          "name": "lokasi_formasi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pendidikan": {
+          "name": "pendidikan",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'"
+        },
+        "group_pendidikan": {
+          "name": "group_pendidikan",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'"
+        },
+        "jumlah": {
+          "name": "jumlah",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "usia_min": {
+          "name": "usia_min",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "usia_max": {
+          "name": "usia_max",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "penghasilan_min": {
+          "name": "penghasilan_min",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "penghasilan_max": {
+          "name": "penghasilan_max",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_butuh_str": {
+          "name": "is_butuh_str",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_disabilitas": {
+          "name": "is_disabilitas",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "jobdesc": {
+          "name": "jobdesc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "persyaratan": {
+          "name": "persyaratan",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "raw": {
+          "name": "raw",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_active": {
+          "name": "is_active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "first_seen_at": {
+          "name": "first_seen_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "formasi_instansi_slug_index": {
+          "name": "formasi_instansi_slug_index",
+          "columns": [
+            {
+              "expression": "instansi_slug",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "formasi_lokasi_formasi_index": {
+          "name": "formasi_lokasi_formasi_index",
+          "columns": [
+            {
+              "expression": "lokasi_formasi",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "formasi_pendidikan_index": {
+          "name": "formasi_pendidikan_index",
+          "columns": [
+            {
+              "expression": "pendidikan",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.scrape_runs": {
+      "name": "scrape_runs",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "finished_at": {
+          "name": "finished_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fetched": {
+          "name": "fetched",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inserted": {
+          "name": "inserted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated": {
+          "name": "updated",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deactivated": {
+          "name": "deactivated",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "error": {
+          "name": "error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

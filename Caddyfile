@@ -1,0 +1,10 @@
+{$SITE_DOMAIN} {
+	# Scraper hanya boleh dipanggil dari cron di host (127.0.0.1:3000), tidak dari internet.
+	respond /api/internal/* 404
+	encode zstd gzip
+	reverse_proxy app:3000
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
