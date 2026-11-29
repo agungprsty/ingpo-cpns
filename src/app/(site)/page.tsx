@@ -85,7 +85,7 @@ const FEATURES = [
 
 export default function Home() {
   return (
-    <Suspense fallback={<section className="hero"><div className="wrap"><h1>Cari formasi CPNS 2026 sesuai jurusanmu</h1></div></section>}>
+    <Suspense fallback={<section className="hero hero-enhanced hero-fallback"><div className="wrap"><h1>Cari formasi CPNS 2026 sesuai jurusanmu</h1></div></section>}>
       <HomeContent />
     </Suspense>
   );
@@ -152,6 +152,7 @@ async function HomeContent() {
                 alt="Ilustrasi persiapan karier CPNS dan analisis formasi"
                 width={600}
                 height={448}
+                sizes="(max-width: 767px) calc(100vw - 32px), 520px"
                 priority
                 className="hero-art"
               />
@@ -224,6 +225,7 @@ async function HomeContent() {
               alt="Ilustrasi simulasi CAT SKD dan grafik capaian nilai"
               width={688}
               height={384}
+              sizes="(max-width: 899px) calc(100vw - 32px), 540px"
               className="skd-art"
             />
           </div>

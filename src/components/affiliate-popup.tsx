@@ -67,6 +67,7 @@ export function AffiliatePopup() {
           alt="Buku Paten Kisi-Kisi Tes CPNS CAT Tahun 2027"
           width={240}
           height={240}
+          sizes="240px"
           className="ad-img"
         />
         <h2 id="ad-dialog-title" className="ad-title">
