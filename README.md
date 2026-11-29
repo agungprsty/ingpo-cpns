@@ -65,7 +65,7 @@ VPS dipakai bersama aplikasi lain: nginx host (dengan certbot) memegang port 80/
 6. User `deployer` harus sudah `docker login ghcr.io` (PAT `read:packages`) jika package GHCR private.
 7. Di GitHub repo → Settings:
    - Secrets: `VPS_HOST`, `VPS_USER` (`deployer`), `VPS_SSH_KEY` (private key khusus deploy),
-     `VPS_FINGERPRINT` (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`, bagian `SHA256:...`)
+     `VPS_FINGERPRINT` (`ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub`, bagian `SHA256:...`; action Go memakai kunci ECDSA)
    - Variables: `SITE_URL` (`https://anticpns.web.id`)
 8. Push ke `main` → Actions build image → GHCR → deploy ke VPS.
 9. Crontab user `deployer` (`crontab -e`):
