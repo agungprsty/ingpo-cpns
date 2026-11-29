@@ -284,12 +284,12 @@ async function FunFactContent() {
         <div className="wrap">
           <h1>Fun fact CPNS 2026</h1>
           <p className="lede-sm">
-            Ringkasan fakta penting dari SK masing-masing instansi dan data SSCASN yang sering terlewat oleh calon pelamar.
+            Ringkasan fakta menarik dari masing-masing instansi dan data SSCASN yang sering terlewat oleh calon pelamar.
           </p>
           <div className="cta-row">
             <ShareButton
               title="Fun fact CPNS 2026 | antiCPNS"
-              text="Cek hal yang jarang diperhatikan di SK instansi CPNS 2026 dan unduh pengumuman resminya."
+              text="Cek hal menarik yang jarang diperhatikan di SK instansi CPNS 2026 dan unduh pengumuman resminya."
               url={`${SITE_URL}/funfact`}
               label="Bagikan halaman ini"
             />

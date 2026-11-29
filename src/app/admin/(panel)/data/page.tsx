@@ -53,7 +53,7 @@ async function Content() {
 
       <section className="admin-sec" aria-labelledby="runs-title">
         <h2 className="h" id="runs-title">Riwayat scrape</h2>
-        <p className="h-sub">15 run terakhir. Cron di server menjalankan scrape tiap 30 menit.</p>
+        <p className="h-sub">15 run terakhir. Cron di server menjalankan scrape tiap jam.</p>
         <div className="table-scroll" style={{ marginTop: 16 }}>
           <table className="rules-table">
             <thead><tr><th scope="col">Waktu</th><th scope="col">Status</th><th scope="col">Durasi</th><th scope="col">Diambil</th><th scope="col">Baru</th><th scope="col">Diperbarui</th><th scope="col">Dinonaktifkan</th></tr></thead>

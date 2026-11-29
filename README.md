@@ -70,7 +70,7 @@ VPS dipakai bersama aplikasi lain: nginx host (dengan certbot) memegang port 80/
 8. Push ke `main` → Actions build image → GHCR → deploy ke VPS.
 9. Crontab user `deployer` (`crontab -e`):
    ```
-   */30 * * * * /opt/ingpo-cpns/ops/scrape.sh >> /opt/ingpo-cpns/scrape.log 2>&1
+   0 * * * *    /opt/ingpo-cpns/ops/scrape.sh >> /opt/ingpo-cpns/scrape.log 2>&1
    0 3 * * *    /opt/ingpo-cpns/ops/backup.sh >> /opt/ingpo-cpns/backup.log 2>&1
    ```
 10. Jalankan `ops/scrape.sh` sekali manual untuk isi data awal.

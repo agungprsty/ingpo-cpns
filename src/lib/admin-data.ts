@@ -41,7 +41,7 @@ export async function getDashboard() {
   let health: { level: "ok" | "warn" | "error"; title: string };
   if (!lastOk) health = { level: "error", title: "Belum ada scrape yang sukses" };
   else if (latest && latest.status !== "ok") health = { level: "warn", title: "Scrape terakhir tidak berhasil" };
-  else if (minutesSinceOk !== null && minutesSinceOk > 90) health = { level: "warn", title: "Data tertinggal" }; // cron tiap 30 menit
+  else if (minutesSinceOk !== null && minutesSinceOk > 150) health = { level: "warn", title: "Data tertinggal" }; // cron tiap jam; >2 run terlewat
   else health = { level: "ok", title: "Scraper sehat" };
   return {
     health,
