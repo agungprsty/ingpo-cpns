@@ -44,3 +44,8 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# riset keamanan server (berisi detail VPS, repo publik)
+DEPLOY-PRIVATE.md
+research_notes/
+reports/

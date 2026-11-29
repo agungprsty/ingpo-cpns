@@ -10,6 +10,7 @@ const NAV = [
   { href: "/instansi", label: "Instansi" },
   { href: "/jadwal", label: "Jadwal" },
   { href: "/skd", label: "SKD" },
+  { href: "/funfact", label: "Fun fact" },
 ];
 
 const onThemeChange = (cb: () => void) => {

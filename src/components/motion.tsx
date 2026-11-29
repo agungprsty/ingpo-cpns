@@ -12,8 +12,10 @@ export function Motion() {
     if (!document.documentElement.classList.contains("motion") || !("IntersectionObserver" in window)) return;
     const fmt = new Intl.NumberFormat("id-ID");
     const countUp = (el: HTMLElement) => {
+      if (el.dataset.counted) return;
       const target = Number(el.dataset.count);
       if (!target) return;
+      el.dataset.counted = "1";
       const t0 = performance.now();
       const step = (t: number) => {
         const p = Math.min(1, (t - t0) / 1100);
@@ -34,7 +36,13 @@ export function Motion() {
     const scan = () => {
       document.querySelectorAll<HTMLElement>(".reveal:not([data-rv]), .road:not([data-rv])").forEach((el) => {
         el.dataset.rv = "";
-        if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("pending"); io.observe(el); }
+        if (el.getBoundingClientRect().top > innerHeight) {
+          el.classList.add("pending");
+          io.observe(el);
+        } else {
+          el.querySelectorAll<HTMLElement>("[data-count]").forEach(countUp);
+          if (el.dataset.count) countUp(el);
+        }
       });
     };
     scan();

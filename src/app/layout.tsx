@@ -12,8 +12,13 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   title: { default: HOME_TITLE, template: `%s | ${SITE_NAME}` },
   description: HOME_DESC,
+  keywords: ["CPNS 2026", "formasi CPNS", "SSCASN", "jadwal CPNS 2026", "ambang batas SKD", "lowongan CPNS", "antiCPNS"],
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  robots: { index: true, follow: true },
   openGraph: { type: "website", siteName: SITE_NAME, locale: "id_ID", title: HOME_TITLE, description: HOME_DESC, url: "/", images: [OG_IMAGE] },
-  twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
+  twitter: { card: "summary_large_image", title: HOME_TITLE, description: HOME_DESC, images: [OG_IMAGE.url] },
   formatDetection: { telephone: false }, // angka kursi/gaji jangan dijadikan tautan telepon di iOS
 };
 

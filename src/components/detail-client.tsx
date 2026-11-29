@@ -36,6 +36,9 @@ function FitCheckInner({ initial, pendidikan, usiaMin, usiaMax, jenis, options }
   const usia = formatUsia(usiaMin, usiaMax);
   const u = Number(umur), p = jurusan.trim().toUpperCase();
   const umurOk = (usiaMin == null || u >= usiaMin) && (usiaMax == null || u <= usiaMax);
+  const jurusanOk = !!p && pendidikan.includes(p);
+  const bothFilled = !!u && !!p;
+  const allOk = bothFilled && umurOk && jurusanOk;
   return (
     <div className="check">
       <h2 id="check-title">Cek kecocokan</h2>
@@ -43,18 +46,34 @@ function FitCheckInner({ initial, pendidikan, usiaMin, usiaMax, jenis, options }
       <div className="check-form">
         <div>
           <label className="lbl" htmlFor="c-umur">Umur</label>
-          <input className="input" id="c-umur" type="number" inputMode="numeric" min={15} max={70} placeholder="Misalnya 25" value={umur} onChange={(e) => setUmur(e.target.value)} />
+          <input
+            className="input"
+            id="c-umur"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={2}
+            autoComplete="off"
+            placeholder="Misalnya 25"
+            value={umur}
+            onChange={(e) => setUmur(e.target.value.replace(/\D/g, ""))}
+          />
         </div>
         <Combobox id="f-check" name="cek-jurusan" label="Jurusan di ijazah" placeholder="Ketik jurusanmu" options={options} defaultValue={jurusan}
           empty="Tidak ada jurusan yang cocok. Periksa ejaan sesuai ijazah." clearLabel="Hapus jurusan" onChange={(v) => setJurusan(v)} />
       </div>
       <div className="verdicts" aria-live="polite">
+        {bothFilled && (
+          <p className={`fit-summary ${allOk ? "ok" : "no"}`}>
+            {allOk ? "Memenuhi syarat dasar umur dan jurusan" : "Belum memenuhi syarat dasar formasi ini"}
+          </p>
+        )}
         {!u && <Verdict kind="" mark="?" title="Umur belum diisi" sub={usia ? `Batas usia formasi ini ${usia}.` : "Batas usia tidak dicantumkan."} />}
         {!!u && umurOk && <Verdict kind="ok" mark="✓" title={`Umur ${u} tahun memenuhi`} sub={usia ? `Batas usia ${usia}.` : "Batas usia tidak dicantumkan."} />}
         {!!u && !umurOk && <Verdict kind="no" mark="✕" title={`Umur ${u} tahun tidak memenuhi`} sub={`Batas usia ${usia}.`} />}
         {!p && <Verdict kind="" mark="?" title="Jurusan belum diisi" sub="Pilih jurusan sesuai ijazah." />}
-        {!!p && pendidikan.includes(p) && <Verdict kind="ok" mark="✓" title="Jurusanmu tercantum" sub={p} />}
-        {!!p && !pendidikan.includes(p) && <Verdict kind="no" mark="✕" title="Jurusanmu tidak tercantum" sub="Nama jurusan harus sama persis dengan daftar di formasi ini." />}
+        {jurusanOk && <Verdict kind="ok" mark="✓" title="Jurusanmu tercantum" sub={p} />}
+        {!!p && !jurusanOk && <Verdict kind="no" mark="✕" title="Jurusanmu tidak tercantum" sub="Nama jurusan harus sama persis dengan daftar di formasi ini." />}
         {jenis === "LULUSAN TERBAIK" && <Verdict kind="" mark="!" title="Khusus lulusan cumlaude" sub="Wajib predikat cumlaude serta akreditasi A/Unggul untuk perguruan tinggi dan prodi saat lulus." />}
         {jenis === "PUTRA/PUTRI PAPUA" && <Verdict kind="" mark="!" title="Khusus putra/putri Papua" sub="Wajib surat keterangan asli Papua dari Kepala Desa atau Kepala Suku." />}
         {jenis === "PENYANDANG DISABILITAS" && <Verdict kind="" mark="!" title="Khusus penyandang disabilitas" sub="Ikuti ketentuan dokumen disabilitas di pengumuman instansi." />}

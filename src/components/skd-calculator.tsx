@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { evaluateSkd, jenisLabel, JENIS_ORDER, ruleText, SKD_MAX, type SkdScores } from "@/lib/cpns";
+
+const DESKTOP = "(min-width: 768px)";
+const onMedia = (cb: () => void) => { const m = matchMedia(DESKTOP); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
 
 type Key = keyof SkdScores;
 const FIELDS: { k: Key; label: string; hint: string }[] = [
@@ -21,6 +24,7 @@ function validate(k: Key, raw: string): { value?: number; error: string } {
 export function SkdCalculator() {
   const [jenis, setJenis] = useState("UMUM");
   const [vals, setVals] = useState<Record<Key, string>>({ twk: "", tiu: "", tkp: "" });
+  const desktop = useSyncExternalStore(onMedia, () => matchMedia(DESKTOP).matches, () => false);
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
     // Di ponsel lambat, pengguna bisa mengetik sebelum JS aktif; ambil nilai yang sudah ada di kolom.
@@ -40,21 +44,50 @@ export function SkdCalculator() {
   return (
     <div className="calc">
       <form className="calc-form" ref={formRef} noValidate onSubmit={(e) => e.preventDefault()}>
-        <fieldset>
-          <legend className="lbl">Jenis formasi</legend>
-          <div className="seg">
-            {JENIS_ORDER.map((j) => (
-              <label key={j}><input type="radio" name="jenis" value={j} checked={jenis === j} onChange={() => setJenis(j)} /><span>{jenisLabel(j)}</span></label>
-            ))}
+        {desktop ? (
+          <fieldset>
+            <legend className="lbl">Jenis formasi</legend>
+            <div className="seg">
+              {JENIS_ORDER.map((j) => (
+                <label key={j}><input type="radio" name="jenis" value={j} checked={jenis === j} onChange={() => setJenis(j)} /><span>{jenisLabel(j)}</span></label>
+              ))}
+            </div>
+          </fieldset>
+        ) : (
+          <div>
+            <label className="lbl" htmlFor="c-jenis">Jenis formasi</label>
+            <select className="input" id="c-jenis" name="jenis" value={jenis} onChange={(e) => setJenis(e.target.value)}>
+              {JENIS_ORDER.map((j) => (
+                <option key={j} value={j}>{jenisLabel(j)}</option>
+              ))}
+            </select>
           </div>
-        </fieldset>
+        )}
         <div className="calc-inputs">
           {FIELDS.map(({ k, label, hint }) => (
-            <div key={k}>
+            <div key={k} className="calc-item">
               <label className="lbl" htmlFor={`c-${k}`}>{label}</label>
-              <input className="input" id={`c-${k}`} name={k} type="number" inputMode="numeric" min={0} max={SKD_MAX[k]} step={k === "tkp" ? 1 : 5}
-                placeholder={`0–${SKD_MAX[k]}`} aria-describedby={`h-${k} e-${k}`} aria-invalid={Boolean(checks[k].error)}
-                value={vals[k]} onChange={(e) => setVals((v) => ({ ...v, [k]: e.target.value }))} />
+              <div className="calc-field">
+                <input
+                  className="input num"
+                  id={`c-${k}`}
+                  name={k}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={3}
+                  autoComplete="off"
+                  placeholder="0"
+                  aria-describedby={`h-${k} e-${k}`}
+                  aria-invalid={Boolean(checks[k].error)}
+                  value={vals[k]}
+                  onChange={(e) => {
+                    const clean = e.target.value.replace(/\D/g, "");
+                    setVals((v) => ({ ...v, [k]: clean }));
+                  }}
+                />
+                <span className="calc-max num" aria-hidden="true">/ {SKD_MAX[k]}</span>
+              </div>
               <p className="hint" id={`h-${k}`}>{hint}</p>
               <p className="err" id={`e-${k}`}>{checks[k].error}</p>
             </div>

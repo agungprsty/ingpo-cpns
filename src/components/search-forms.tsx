@@ -76,15 +76,27 @@ export function FormasiFilters({ q, pendidikan, instansi, jenis, total }: Filter
         </div>
         <Combobox id="f-ins" name="instansi" label="Instansi" placeholder="Semua instansi" options={instansi} empty="Instansi ini belum membuka formasi CPNS di SSCASN." clearLabel="Hapus instansi" strict defaultValue={String(q.instansi ?? "")}
           onChange={() => { const form = document.querySelector<HTMLFormElement>(".filter-panel"); if (form) setTimeout(() => go(form, false)); }} />
-        <fieldset>
-          <legend className="lbl">Jenis formasi</legend>
-          <div className="seg" onChange={(e) => go((e.target as HTMLInputElement).form!, false)}>
-            <label><input type="radio" name="jenis" value="" defaultChecked={!q.jenis} /><span>Semua</span><small>{total.toLocaleString("id-ID")}</small></label>
-            {jenis.map((j) => (
-              <label key={j.value}><input type="radio" name="jenis" value={j.value} defaultChecked={q.jenis === j.value} /><span>{jenisLabel(j.value)}</span><small>{j.formasi.toLocaleString("id-ID")}</small></label>
-            ))}
+        {desktop ? (
+          <fieldset>
+            <legend className="lbl">Jenis formasi</legend>
+            <div className="seg" onChange={(e) => go((e.target as HTMLInputElement).form!, false)}>
+              <label><input type="radio" name="jenis" value="" defaultChecked={!q.jenis} /><span>Semua</span><small>{total.toLocaleString("id-ID")}</small></label>
+              {jenis.map((j) => (
+                <label key={j.value}><input type="radio" name="jenis" value={j.value} defaultChecked={q.jenis === j.value} /><span>{jenisLabel(j.value)}</span><small>{j.formasi.toLocaleString("id-ID")}</small></label>
+              ))}
+            </div>
+          </fieldset>
+        ) : (
+          <div>
+            <label className="lbl" htmlFor="f-jenis">Jenis formasi</label>
+            <select className="input" id="f-jenis" name="jenis" defaultValue={String(q.jenis ?? "")} onChange={(e) => go(e.currentTarget.form!, false)}>
+              <option value="">Semua ({total.toLocaleString("id-ID")})</option>
+              {jenis.map((j) => (
+                <option key={j.value} value={j.value}>{jenisLabel(j.value)} ({j.formasi.toLocaleString("id-ID")})</option>
+              ))}
+            </select>
           </div>
-        </fieldset>
+        )}
         <div className="actions">
           <button className="btn btn-primary" type="submit">Terapkan</button>
           <button className="btn btn-secondary" type="button" onClick={() => router.push("/formasi", { scroll: false })}>Reset</button>

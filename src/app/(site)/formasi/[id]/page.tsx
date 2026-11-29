@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { BackToResults, FitCheck } from "@/components/detail-client";
 import { FormasiRow } from "@/components/formasi-row";
+import { ShareButton } from "@/components/share-button";
 import { jenisLabel, PHASES, ruleText } from "@/lib/cpns";
 import { getFormasi, getOptions, getSimilar, type FormasiDetail } from "@/lib/data";
 import { formatGaji, formatNumber, formatUsia, sameText, SITE_URL, SSCASN_URL } from "@/lib/format";
@@ -68,6 +69,11 @@ async function Detail({ id }: { id: string }) {
           <div className="cta-row">
             <a className="btn btn-primary" href={SSCASN_URL} target="_blank" rel="noopener">Daftar di situs resmi SSCASN</a>
             <BackToResults />
+            <ShareButton
+              title={`${f.namaJabatan} di ${f.instansi}`}
+              text={`Cek formasi ${f.namaJabatan} di ${f.instansi} untuk ${formatNumber(f.jumlah)} kursi CPNS 2026.`}
+              label="Bagikan"
+            />
           </div>
         </div>
       </section>
@@ -76,7 +82,13 @@ async function Detail({ id }: { id: string }) {
           <div>
             <div className="block">
               <h2>Jurusan yang diterima</h2>
-              {f.pendidikan.length ? <p className="jurusan-text">{f.pendidikan.join(", ")}</p> : <p className="note">Tidak dicantumkan di data SSCASN. Cek pengumuman resmi instansi.</p>}
+              {f.pendidikan.length ? (
+                <ul className="jurusan-list">
+                  {f.pendidikan.map((p) => <li key={p}>{p}</li>)}
+                </ul>
+              ) : (
+                <p className="note">Tidak dicantumkan di data SSCASN. Cek pengumuman resmi instansi.</p>
+              )}
             </div>
             {f.jobdesc && <div className="block"><h2>Uraian tugas</h2><p>{f.jobdesc}</p></div>}
             <div className="block">

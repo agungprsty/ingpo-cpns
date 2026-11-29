@@ -1,0 +1,307 @@
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { FunFactBoard, type FunFactItem } from "@/components/funfact-board";
+import { ShareButton } from "@/components/share-button";
+import { PHASES, SKD_UMUM } from "@/lib/cpns";
+import { getFunFacts, getOptions, getStats } from "@/lib/data";
+import { formatGaji, formatNumber, SITE_URL, SSCASN_URL } from "@/lib/format";
+import { pageMeta } from "@/lib/seo";
+import { formasiUrl } from "@/lib/url";
+
+export const metadata: Metadata = pageMeta({
+  title: "Fun fact CPNS 2026 per instansi dan umum",
+  description: "Hal yang jarang diperhatikan calon pelamar CPNS 2026: syarat khusus SK instansi, tautan unduh SK resmi, kuota sementara dari 154.052 kursi, hingga aturan SKD.",
+  path: "/funfact",
+});
+
+type InstansiInsight = {
+  tag: string;
+  stat: string;
+  desc: string;
+  skUrl: string;
+  skLabel?: string;
+};
+
+// Ringkasan detail penting dari SK & persyaratan instansi yang sering terlewat pelamar.
+const INSTANSI_INSIGHTS: Record<string, InstansiInsight> = {
+  "Kementerian Kehutanan": {
+    tag: "Syarat terlewat",
+    stat: "Transkrip asli",
+    desc: "Transkrip nilai wajib scan asli bukan legalisir, digabung dengan tangkapan layar akreditasi saat lulus dalam 1 file. Sebanyak 3.104 formasi juga mencantumkan sertifikat kompetensi kehutanan.",
+    skUrl: "https://casn.kehutanan.go.id/",
+    skLabel: "Buka portal CASN Kemenhut",
+  },
+  "Kementerian Sosial": {
+    tag: "Detail berkas",
+    stat: "Pena hitam",
+    desc: "Surat pernyataan 10 poin wajib diketik komputer dan ditandatangani pena bertinta hitam bermaterai Rp10.000. Posisi tertentu juga mensyaratkan surat penugasan Sekolah Rakyat.",
+    skUrl: "https://sscasn.bkn.go.id/daftar-formasi/",
+    skLabel: "Cek pengumuman di SSCASN",
+  },
+  "Mahkamah Agung RI": {
+    tag: "Pola kuota",
+    stat: "22 formasi",
+    desc: "Sebanyak 4.430 kursi terpusat hanya pada 22 jenis formasi. Pelamar perlu memeriksa detail penempatan peradilan dan syarat bebas buta warna atau kesehatan di SK resmi.",
+    skUrl: "https://www.pt-pontianak.go.id/attachments/article/1230/Pengumuman%20Pengadaan%20PNS%20MA%20Tahun%20Anggaran%202026_signed.pdf",
+    skLabel: "Unduh PDF SK Mahkamah Agung",
+  },
+  "Kementerian Kelautan dan Perikanan": {
+    tag: "Sertifikat wajib",
+    stat: "BST / BST-F",
+    desc: "Sebanyak 83 formasi teknis pelayaran dan perikanan mensyaratkan sertifikat Basic Safety Training yang sering baru disadari pelamar menjelang tutup pendaftaran.",
+    skUrl: "https://sdmao.kkp.go.id/article/pengumuman/pengadaan-pegawai-negeri-sipil-di-lingkungan-kementerian-kelautan-dan-perikanan-tahun-anggaran-2026/detail/",
+    skLabel: "Buka pengumuman resmi KKP",
+  },
+  "Badan Pengawasan Keuangan dan Pembangunan": {
+    tag: "Verifikasi kampus",
+    stat: "Akreditasi lulus",
+    desc: "Bukti akreditasi perguruan tinggi dan program studi harus sesuai tahun kelulusan di ijazah, bukan akreditasi terbaru saat mendaftar.",
+    skUrl: "https://www.bpkp.go.id/assets//pengumuman/file/1/20261127161700%20Pengumuman%20Pengadaan%20PNS%20BPKP%20TA%202026_signed.pdf",
+    skLabel: "Unduh PDF SK BPKP",
+  },
+  "Kejaksaan Republik Indonesia": {
+    tag: "Syarat fisik & status",
+    stat: "SK Kejaksaan",
+    desc: "Beberapa jabatan fungsional memiliki syarat khusus seperti batas tinggi badan, ketajaman penglihatan, hingga status belum menikah sesuai pengumuman resmi Kejaksaan.",
+    skUrl: "https://rekrutmen.kejaksaan.go.id/media/pengumuman/2026/PENG-1_2026_Pengadaan_CPNS_2026_signed.pdf",
+    skLabel: "Unduh PDF SK Kejaksaan RI",
+  },
+  "Badan Gizi Nasional": {
+    tag: "Penempatan daerah",
+    stat: "552 formasi",
+    desc: "Formasi tersebar luas di ratusan titik layanan gizi daerah dengan syarat kualifikasi spesifik dan surat pernyataan bersedia ditempatkan di seluruh wilayah.",
+    skUrl: "https://www.bgn.go.id/news/pengumuman/pengumuman-seleksi-cpns-badan-gizi-nasional-tahun-anggaran-2026",
+    skLabel: "Buka pengumuman resmi BGN",
+  },
+  "Kementerian Hukum": {
+    tag: "Aturan dokumen",
+    stat: "1 PDF berwarna",
+    desc: "Transkrip nilai asli, bukti akreditasi PDDikti atau BAN-PT saat lulus, dan penyetaraan ijazah luar negeri harus digabung menjadi 1 dokumen scan berwarna.",
+    skUrl: "https://casn.kemenkum.go.id/download/1",
+    skLabel: "Unduh PDF SK Kemenkum",
+  },
+  "Kementerian Hak Asasi Manusia": {
+    tag: "Ketelitian berkas",
+    stat: "1.000 kursi",
+    desc: "Hanya terbagi dalam 16 formasi sehingga verifikasi administrasi sangat ketat pada kesesuaian nama jurusan ijazah dan format surat lamaran bermeterai.",
+    skUrl: "https://cdn3.kemenham.go.id/Pengumuman%20Pengadaan%20CPNS%20Kementerian%20HAM%20TA%202026.pdf",
+    skLabel: "Unduh PDF SK Kemenham",
+  },
+  "Kementerian Koperasi": {
+    tag: "Sebaran kuota",
+    stat: "274 formasi",
+    desc: "Membuka 986 kursi dengan banyak jabatan analis dan pengawas koperasi yang mensyaratkan ketelitian unggah dokumen asli berwarna sesuai ketentuan SK.",
+    skUrl: "https://berkas.kop.go.id/Pengumuman_Seleksi_CalonPNS_2026.pdf",
+    skLabel: "Unduh PDF SK Kemenkop",
+  },
+  "Badan Pemeriksa Keuangan": {
+    tag: "Bukti akreditasi",
+    stat: "Scan asli",
+    desc: "Transkrip hasil legalisir berisiko gugur administrasi karena syarat mewajibkan scan berwarna transkrip asli beserta bukti akreditasi saat tahun kelulusan.",
+    skUrl: "https://rekrutmen-asn.bpk.go.id/wp-content/uploads/2026/11/1-S.Peng-Pengumuman-Tentang-Pengadaan-Calon-Pegawai-Negeri-Sipil-Pada-Pelaksana-Badan-Pemeriksa-Keuangan-TA-2026.pdf",
+    skLabel: "Unduh PDF SK BPK",
+  },
+  "Kepolisian Negara": {
+    tag: "Sebaran ketat",
+    stat: "633 formasi",
+    desc: "Sebanyak 750 kursi tersebar di 633 formasi berbeda, sehingga rata-rata hanya membuka 1 sampai 2 kursi per satuan kerja dan lokasi.",
+    skUrl: "https://sscasn.bkn.go.id/daftar-formasi/",
+    skLabel: "Cek pengumuman di SSCASN",
+  },
+  "Badan Siber dan Sandi Negara": {
+    tag: "Seleksi lanjutan",
+    stat: "2 formasi",
+    desc: "Membuka 200 kursi hanya dalam 2 formasi dengan ketentuan khusus SKB teknis keamanan siber dan pemeriksaan kesehatan sesuai SK BSSN.",
+    skUrl: "https://www.bssn.go.id/media/uploads/2026/11/PUM-Seleksi-Pengadaan-CPNS-BSSN-TA-2026_revisi-BKN.pdf",
+    skLabel: "Unduh PDF SK BSSN",
+  },
+};
+
+export default function FunFactPage() {
+  return (
+    <Suspense fallback={<section className="page-head alt"><div className="wrap"><h1>Fun fact CPNS 2026</h1></div></section>}>
+      <FunFactContent />
+    </Suspense>
+  );
+}
+
+async function FunFactContent() {
+  await connection();
+  const [stats, opts, ff] = await Promise.all([getStats(), getOptions(), getFunFacts()]);
+
+  const generalFacts: FunFactItem[] = [
+    {
+      id: "total-kursi",
+      category: "umum",
+      tag: "Kuota sementara",
+      stat: `${formatNumber(stats.kursi)} / 154.052`,
+      title: "Data sementara dari target 154.052 kursi di 24 instansi",
+      desc: `Saat ini ${formatNumber(stats.formasi)} formasi dari ${formatNumber(stats.instansi)} instansi sudah tampil di SSCASN dan masih terus bertambah.`,
+      href: "/formasi",
+      cta: "Jelajahi semua formasi",
+    },
+    ...(ff.maxGaji
+      ? [{
+          id: "max-gaji",
+          category: "umum" as const,
+          tag: "Penghasilan",
+          stat: formatGaji(ff.maxGaji.gaji, ff.maxGaji.gaji) ?? "-",
+          title: "Penghasilan tertinggi yang tercatat di SSCASN",
+          desc: `Tercantum pada formasi ${ff.maxGaji.namaJabatan} di ${ff.maxGaji.instansi}.`,
+          href: `/formasi/${ff.maxGaji.id}`,
+          cta: "Lihat detail formasi",
+        }]
+      : []),
+    ...(ff.maxKursi
+      ? [{
+          id: "max-kursi",
+          category: "umum" as const,
+          tag: "Kuota jabatan",
+          stat: `${formatNumber(ff.maxKursi.jumlah)} kursi`,
+          title: "Satu jabatan dengan kuota terbanyak",
+          desc: `Dibuka oleh ${ff.maxKursi.instansi} untuk posisi ${ff.maxKursi.namaJabatan}.`,
+          href: `/formasi/${ff.maxKursi.id}`,
+          cta: "Lihat detail formasi",
+        }]
+      : []),
+    ...(opts.pendidikan[0]
+      ? [{
+          id: "top-jurusan",
+          category: "umum" as const,
+          tag: "Jurusan",
+          stat: `${formatNumber(opts.pendidikan[0].kursi)} kursi`,
+          title: `Jurusan ${opts.pendidikan[0].value} paling banyak dibuka`,
+          desc: "Menempati jumlah kursi terbanyak dibandingkan jurusan lain pada data SSCASN saat ini.",
+          href: formasiUrl({ pendidikan: opts.pendidikan[0].value }),
+          cta: "Lihat formasi jurusan ini",
+        }]
+      : []),
+    ...(ff.maxUsia?.usiaMax
+      ? [{
+          id: "max-usia",
+          category: "umum" as const,
+          tag: "Batas usia",
+          stat: `${ff.maxUsia.usiaMax} tahun`,
+          title: "Batas usia pelamar tertinggi yang dibuka",
+          desc: `Tersedia pada formasi ${ff.maxUsia.namaJabatan} di ${ff.maxUsia.instansi}.`,
+          href: `/formasi/${ff.maxUsia.id}`,
+          cta: "Cek syarat usianya",
+        }]
+      : []),
+    {
+      id: "butuh-str",
+      category: "umum",
+      tag: "Syarat khusus",
+      stat: `${formatNumber(ff.butuhStr)} formasi`,
+      title: "Formasi yang mewajibkan STR aktif",
+      desc: "Umumnya pada rumpun tenaga kesehatan yang mensyaratkan Surat Tanda Registrasi berlaku saat mendaftar.",
+      href: "/formasi",
+      cta: "Cari formasi kesehatan",
+    },
+    {
+      id: "skd-scoring",
+      category: "umum",
+      tag: "Aturan SKD",
+      stat: `${SKD_UMUM.twk} / ${SKD_UMUM.tiu} / ${SKD_UMUM.tkp}`,
+      title: "Jawaban salah di SKD tidak mengurangi nilai",
+      desc: "TWK dan TIU bernilai 5 per jawaban benar dan 0 bila salah, sedangkan TKP selalu memberi poin 1 sampai 5 di setiap soal.",
+      href: "/skd",
+      cta: "Coba kalkulator SKD",
+    },
+    {
+      id: "phases-count",
+      category: "umum",
+      tag: "Lini masa",
+      stat: `${PHASES.length} tahap`,
+      title: "Rangkaian seleksi dari daftar hingga NIP",
+      desc: "Mulai dari pendaftaran SSCASN, seleksi administrasi, SKD berbasis CAT, SKB, sampai pengumuman kelulusan akhir.",
+      href: "/jadwal",
+      cta: "Lihat jadwal lengkap",
+    },
+    {
+      id: "full-cat",
+      category: "umum",
+      tag: "SKB Full CAT",
+      stat: "100% CAT BKN",
+      title: "Instansi dengan SKB Full CAT (tanpa tes tambahan non-CAT)",
+      desc: "Penilaian SKB murni dari skor komputer CAT BKN tanpa tes fisik, psikotes, atau wawancara tambahan:",
+      details: [
+        { label: "Kementerian Koperasi", note: "SKB seluruhnya berbasis CAT BKN." },
+        { label: "Badan Gizi Nasional", note: "Seluruh formasi menggunakan SKB CAT BKN." },
+        { label: "BPKP", note: "SKB berbasis CAT BKN untuk formasi auditor dan teknis." },
+        { label: "Kementerian Sosial", note: "Sebagian besar formasi teknis menggunakan CAT BKN." },
+        { label: "Kemenkes, Kemkomdigi, BKKBN, KPU, Bawaslu", note: "Menerapkan SKB 100% CAT BKN tanpa tes fisik atau wawancara." },
+      ],
+      href: "/instansi",
+      cta: "Bandingkan instansi",
+    },
+    {
+      id: "non-full-cat",
+      category: "umum",
+      tag: "SKB Non-CAT",
+      stat: "CAT + Tambahan",
+      title: "Instansi dengan SKB tambahan di luar CAT BKN",
+      desc: "Selain SKB CAT BKN, instansi berikut menambahkan tahapan seleksi khusus sesuai karakter jabatannya:",
+      details: [
+        { label: "Kejaksaan Republik Indonesia", note: "Kesehatan fisik, kesehatan jiwa, psikotes, dan wawancara." },
+        { label: "Kementerian Hukum", note: "Kesamaptaan atau pengamatan fisik, psikotes, dan wawancara." },
+        { label: "Kementerian Hak Asasi Manusia", note: "Psikotes, pemeriksaan kesehatan/fisik, dan wawancara." },
+        { label: "Kementerian Kehutanan", note: "Kesamaptaan fisik dan kesehatan khusus Polisi Kehutanan & Manggala Agni." },
+        { label: "Kepolisian Negara", note: "Psikotes, kesehatan, kesamaptaan jasmani, dan mental kepribadian." },
+        { label: "Badan Siber dan Sandi Negara", note: "Psikotes, tes kesehatan, dan uji teknis sesuai SK BSSN." },
+        { label: "Mahkamah Agung RI", note: "Psikotes dan wawancara khusus Analis Perkara Peradilan." },
+        { label: "Badan Pemeriksa Keuangan", note: "Psikotes dan wawancara untuk jabatan pemeriksa tertentu." },
+        { label: "Kementerian Kelautan dan Perikanan", note: "Uji praktik atau kesehatan pelayaran pada jabatan pengawas & awak kapal." },
+      ],
+      href: "/jadwal",
+      cta: "Lihat persiapan SKB",
+    },
+  ];
+
+  const instansiFacts: FunFactItem[] = opts.instansi.map((ins) => {
+    const custom = INSTANSI_INSIGHTS[ins.value];
+    return {
+      id: `ins-${ins.slug}`,
+      category: "instansi",
+      tag: custom?.tag ?? "Catatan SK instansi",
+      stat: custom?.stat ?? `${formatNumber(ins.formasi)} formasi`,
+      title: ins.value,
+      desc: custom?.desc ?? `Membuka ${formatNumber(ins.kursi)} kursi dalam ${formatNumber(ins.formasi)} formasi. Pastikan membaca SK pengumuman resmi instansi sebelum mengunggah berkas.`,
+      instansi: ins.value,
+      skUrl: custom?.skUrl ?? SSCASN_URL,
+      skLabel: custom?.skLabel ?? "Cek pengumuman di SSCASN",
+      href: formasiUrl({ instansi: ins.value }),
+      cta: "Lihat formasi instansi ini",
+    };
+  });
+
+  const allFacts = [...generalFacts, ...instansiFacts];
+
+  return (
+    <>
+      <section className="page-head alt">
+        <div className="wrap">
+          <h1>Fun fact CPNS 2026</h1>
+          <p className="lede-sm">
+            Ringkasan fakta penting dari SK masing-masing instansi dan data SSCASN yang sering terlewat oleh calon pelamar.
+          </p>
+          <div className="cta-row">
+            <ShareButton
+              title="Fun fact CPNS 2026 | antiCPNS"
+              text="Cek hal yang jarang diperhatikan di SK instansi CPNS 2026 dan unduh pengumuman resminya."
+              url={`${SITE_URL}/funfact`}
+              label="Bagikan halaman ini"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <FunFactBoard facts={allFacts} instansiList={opts.instansi.map((i) => i.value)} />
+        </div>
+      </section>
+    </>
+  );
+}

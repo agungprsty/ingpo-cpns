@@ -59,6 +59,23 @@ export async function getStats() {
   return { ...s, updatedAt: run?.finishedAt ?? null };
 }
 
+export async function getFunFacts() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("formasi");
+  const [[maxGaji], [maxKursi], [maxUsia], [strCount]] = await Promise.all([
+    db.select({ id: formasi.id, namaJabatan: formasi.namaJabatan, instansi: formasi.instansi, gaji: sql<number>`coalesce(${formasi.penghasilanMax}, ${formasi.penghasilanMin})` })
+      .from(formasi).where(and(CPNS, sql`coalesce(${formasi.penghasilanMax}, ${formasi.penghasilanMin}) is not null`))
+      .orderBy(desc(sql`coalesce(${formasi.penghasilanMax}, ${formasi.penghasilanMin})`), desc(formasi.jumlah)).limit(1),
+    db.select({ id: formasi.id, namaJabatan: formasi.namaJabatan, instansi: formasi.instansi, jumlah: formasi.jumlah })
+      .from(formasi).where(CPNS).orderBy(desc(formasi.jumlah)).limit(1),
+    db.select({ id: formasi.id, namaJabatan: formasi.namaJabatan, instansi: formasi.instansi, usiaMax: formasi.usiaMax })
+      .from(formasi).where(and(CPNS, sql`${formasi.usiaMax} is not null`)).orderBy(desc(formasi.usiaMax), desc(formasi.jumlah)).limit(1),
+    db.execute<{ total: number }>(sql`select count(*)::int as total from formasi where ${CPNS} and ${formasi.isButuhStr} = true`),
+  ]);
+  return { maxGaji: maxGaji ?? null, maxKursi: maxKursi ?? null, maxUsia: maxUsia ?? null, butuhStr: strCount?.total ?? 0 };
+}
+
 export async function searchFormasi(p: SearchParams) {
   "use cache";
   cacheLife("hours");

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AffiliatePopup } from "@/components/affiliate-popup";
 import { Analytics } from "@/components/analytics";
 import { Motion } from "@/components/motion";
 import { SiteFooter } from "@/components/site-footer";
@@ -14,6 +15,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <SiteFooter />
       <Suspense fallback={null}><Motion /></Suspense>
       <Suspense fallback={null}><Analytics /></Suspense>
+      <Suspense fallback={null}><AffiliatePopup /></Suspense>
     </>
   );
 }
