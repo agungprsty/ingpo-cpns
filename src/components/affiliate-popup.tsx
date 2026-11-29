@@ -64,17 +64,17 @@ export function AffiliatePopup() {
       <div className="ad-body">
         <Image
           src="/6079898276669886991.jpg"
-          alt="BUKU UTAMA Buku Paten Kisi-Kisi Tes CPNS CAT Tahun 2027"
+          alt="Buku Paten Kisi-Kisi Tes CPNS CAT Tahun 2027"
           width={240}
           height={240}
           className="ad-img"
         />
         <h2 id="ad-dialog-title" className="ad-title">
-          BUKU UTAMA Buku Paten Kisi-Kisi Tes CPNS CAT Tahun 2027
+          Buku Paten Kisi-Kisi Tes CPNS CAT Tahun 2027
         </h2>
         <p className="ad-desc">
-          Cek BUKU UTAMA Buku Paten Kisi-Kisi Tes CPNS CAT Tahun 2027 dengan harga{" "}
-          <strong className="num">Rp141.000</strong>. Dapatkan di Shopee sekarang!
+          Promo Buku Paten Kisi-Kisi Tes CPNS CAT Tahun 2027 dengan harga{" "}
+          <strong className="num">Rp130.000</strong>.
         </p>
         <a
           href={AFFILIATE_URL}
