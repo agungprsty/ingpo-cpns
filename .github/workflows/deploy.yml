@@ -10,7 +10,7 @@ concurrency: deploy-production
 permissions:
   contents: read
 
-# Butuh: secrets VPS_HOST, VPS_USER, VPS_SSH_KEY; variable SITE_URL (mis. https://ingpo-cpns.id)
+# Butuh: secrets VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_FINGERPRINT (SHA256 host key); variable SITE_URL (mis. https://ingpo-cpns.id)
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -67,13 +67,15 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          source: compose.yml,Caddyfile,ops
+          fingerprint: ${{ secrets.VPS_FINGERPRINT }}
+          source: compose.yml,ops
           target: /opt/ingpo-cpns
       - uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          fingerprint: ${{ secrets.VPS_FINGERPRINT }}
           script: |
             set -e
             cd /opt/ingpo-cpns

@@ -30,9 +30,9 @@ src/lib/data.ts               semua query DB (hanya CPNS aktif), di-cache ("use 
 src/lib/cpns.ts               jadwal CASN 2026 & aturan SKD (KepmenPANRB 674/2026), dites
 src/scraper/normalize.ts      validasi (zod) + normalisasi response SSCASN, dites
 src/scraper/run.ts            fetch → validasi → pengaman 50% → upsert → nonaktifkan yang hilang
-src/app/api/internal/scrape   endpoint scraper (Bearer CRON_SECRET, diblokir Caddy dari internet)
+src/app/api/internal/scrape   endpoint scraper (Bearer CRON_SECRET, diblokir nginx dari internet)
 src/instrumentation*.ts       migrasi otomatis saat server start
-ops/                          script cron scraper + backup untuk VPS
+ops/                          script cron scraper + backup, config site nginx untuk VPS
 ```
 
 Dashboard admin ada di `/admin` dengan menu: Dashboard (grafik pengunjung, KPI, daftar teratas), Pengunjung,
@@ -52,22 +52,28 @@ Jangan jalankan `pnpm e2e` ke server produksi: tesnya mengirim pesan kontak sung
 
 ## Setup VPS (sekali)
 
-1. Ubuntu LTS, user non-root dengan SSH key, `ufw allow 22,80,443/tcp`, install Docker + compose plugin.
-2. `sudo mkdir -p /opt/ingpo-cpns /opt/backup && sudo chown $USER /opt/ingpo-cpns /opt/backup`
-3. Buat `/opt/ingpo-cpns/.env` dari `.env.example` (password kuat, `CRON_SECRET=$(openssl rand -hex 32)`,
-   `SITE_DOMAIN`, `NEXT_PUBLIC_SITE_URL`, `APP_IMAGE=ghcr.io/<owner>/ingpo-cpns:latest`). `DATABASE_URL` tidak perlu.
-4. DNS A record domain (dan `www`) → IP VPS.
-5. Jika package GHCR private: `echo <PAT read:packages> | docker login ghcr.io -u <user> --password-stdin`.
-6. Di GitHub repo → Settings:
-   - Secrets: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` (private key khusus deploy)
-   - Variables: `SITE_URL` (mis. `https://ingpo-cpns.id`)
-7. Push ke `main` → Actions build image → GHCR → deploy ke VPS.
-8. Crontab di VPS (`crontab -e`):
+VPS dipakai bersama aplikasi lain: nginx host (dengan certbot) memegang port 80/443, app ini di `127.0.0.1:3200`.
+
+1. Ubuntu LTS dengan Docker + compose plugin, nginx, certbot; deploy memakai user `deployer` (grup `docker`).
+2. `sudo mkdir -p /opt/ingpo-cpns /opt/backup && sudo chown deployer: /opt/ingpo-cpns /opt/backup`
+3. Buat `/opt/ingpo-cpns/.env` (mode 600) dari `.env.example`: password kuat, `CRON_SECRET` dan `ADMIN_SESSION_SECRET`
+   dari `openssl rand -hex 32`, `NEXT_PUBLIC_SITE_URL=https://anticpns.web.id`. `DATABASE_URL` tidak perlu.
+4. DNS A record `anticpns.web.id` dan `www` → IP VPS.
+5. nginx: salin `ops/nginx.conf` ke `/etc/nginx/sites-available/anticpns.web.id` (symlink ke `sites-enabled`) dan
+   `ops/nginx-proxy.conf` ke `/etc/nginx/snippets/anticpns-proxy.conf`, `nginx -t && systemctl reload nginx`,
+   lalu `certbot --nginx -d anticpns.web.id -d www.anticpns.web.id`.
+6. User `deployer` harus sudah `docker login ghcr.io` (PAT `read:packages`) jika package GHCR private.
+7. Di GitHub repo → Settings:
+   - Secrets: `VPS_HOST`, `VPS_USER` (`deployer`), `VPS_SSH_KEY` (private key khusus deploy),
+     `VPS_FINGERPRINT` (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`, bagian `SHA256:...`)
+   - Variables: `SITE_URL` (`https://anticpns.web.id`)
+8. Push ke `main` → Actions build image → GHCR → deploy ke VPS.
+9. Crontab user `deployer` (`crontab -e`):
    ```
    */30 * * * * /opt/ingpo-cpns/ops/scrape.sh >> /opt/ingpo-cpns/scrape.log 2>&1
    0 3 * * *    /opt/ingpo-cpns/ops/backup.sh >> /opt/ingpo-cpns/backup.log 2>&1
    ```
-9. Jalankan `ops/scrape.sh` sekali manual untuk isi data awal.
+10. Jalankan `ops/scrape.sh` sekali manual untuk isi data awal.
 
 **Rollback:** `cd /opt/ingpo-cpns && APP_IMAGE=ghcr.io/<owner>/ingpo-cpns:<sha-lama> docker compose up -d app`
 

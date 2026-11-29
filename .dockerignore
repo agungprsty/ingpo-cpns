@@ -5,7 +5,6 @@ node_modules
 .env*
 !.env.example
 compose*.yml
-Caddyfile
 ops
 *.md
 e2e

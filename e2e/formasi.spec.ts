@@ -179,7 +179,7 @@ test("kalkulator SKD", async ({ page }) => {
 });
 
 test("formulir langganan & kontak: validasi, langganan tersimpan, pesan kontak terkirim", async ({ page, baseURL }) => {
-  // IP acak per tes agar pembatas 5 pesan per 10 menit tidak terpicu saat tes diulang (di produksi Caddy menimpa header ini)
+  // IP acak per tes agar pembatas 5 pesan per 10 menit tidak terpicu saat tes diulang (di produksi nginx menimpa header ini)
   await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.9.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` });
   const external: string[] = [];
   page.on("request", (r) => { if (r.method() === "POST" && new URL(r.url()).origin !== new URL(baseURL!).origin) external.push(r.url()); });
