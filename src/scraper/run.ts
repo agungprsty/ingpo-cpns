@@ -1,12 +1,27 @@
 import { desc, eq, sql } from "drizzle-orm";
-import { db } from "@/db";
-import { formasi, scrapeRuns } from "@/db/schema";
-import { normalizeRow, responseSchema } from "./normalize";
+import { db } from "../db/index.ts";
+import { formasi, scrapeRuns } from "../db/schema.ts";
+import { normalizeRow, responseSchema } from "./normalize.ts";
 
 export const SPF_URL = "https://api-rekrutmen.bkn.go.id/portal/api/spf";
 const SOURCE = "sscasn-spf";
 const MIN_RATIO = 0.5; // pengaman: tolak kalau jumlah baris turun drastis vs run sukses terakhir
 const CHUNK = 500;
+
+export const USER_AGENTS = [
+  "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36",
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36",
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:135.0) Gecko/20100101 Firefox/135.0",
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 14.7; rv:135.0) Gecko/20100101 Firefox/135.0",
+  "Mozilla/5.0 (X11; Linux x86_64; rv:135.0) Gecko/20100101 Firefox/135.0",
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7_4) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3 Safari/605.1.15",
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36 Edg/133.0.0.0",
+];
+
+export function getRandomUserAgent(): string {
+  return USER_AGENTS[Math.floor(Math.random() * USER_AGENTS.length)];
+}
 
 export type ScrapeResult = typeof scrapeRuns.$inferSelect;
 
@@ -16,8 +31,9 @@ export async function runScrape(): Promise<ScrapeResult> {
     (await db.update(scrapeRuns).set({ ...v, finishedAt: new Date() }).where(eq(scrapeRuns.id, run.id)).returning())[0];
 
   try {
+    const userAgent = getRandomUserAgent();
     const res = await fetch(SPF_URL, {
-      headers: { "User-Agent": `antiCPNS-bot/1.0 (+${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/tentang)` },
+      headers: { "User-Agent": userAgent },
       signal: AbortSignal.timeout(120_000),
       cache: "no-store",
     });

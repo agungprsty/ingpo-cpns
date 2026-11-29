@@ -45,8 +45,8 @@ export function verifyToken(env: AdminEnv, token: string | undefined, now = Date
   }
 }
 
-/** Pembatas percobaan login gagal per IP (memori proses; aplikasi berjalan 1 proses di VPS). */
-export function createLimiter(max = 5, windowMs = 15 * 60 * 1000) {
+/** Pembatas percobaan per kunci (memori proses; dibatasi MAX_KEYS agar tidak OOM). */
+export function createLimiter(max = 5, windowMs = 15 * 60 * 1000, maxKeys = 10_000) {
   const hits = new Map<string, { n: number; start: number }>();
   return {
     /** sisa milidetik terblokir, 0 bila boleh mencoba */
@@ -57,8 +57,15 @@ export function createLimiter(max = 5, windowMs = 15 * 60 * 1000) {
     },
     fail(key: string, now = Date.now()) {
       const h = hits.get(key);
-      if (!h || now - h.start > windowMs) hits.set(key, { n: 1, start: now });
-      else h.n += 1;
+      if (!h || now - h.start > windowMs) {
+        if (!h && hits.size >= maxKeys) {
+          for (const [k, v] of hits) if (now - v.start > windowMs) hits.delete(k);
+          if (hits.size >= maxKeys) hits.delete(hits.keys().next().value!);
+        }
+        hits.set(key, { n: 1, start: now });
+      } else {
+        h.n += 1;
+      }
     },
     reset(key: string) { hits.delete(key); },
   };

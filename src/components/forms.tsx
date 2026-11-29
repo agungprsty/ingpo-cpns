@@ -1,50 +1,29 @@
 "use client";
 
 import { useActionState, useState, type FormEvent } from "react";
-import { sendContact, type ContactState } from "@/app/(site)/kontak/actions";
+import { sendContact, subscribeEmail, type ContactState, type SubscribeState } from "@/app/(site)/kontak/actions";
 import { emailError, pesanError, TOPICS, validateContact, type ContactErrors } from "@/lib/contact";
 import { Combobox, type Option } from "./combobox";
 
-// TODO(backend): langganan belum punya server (butuh penyedia email untuk konfirmasi); tanpa
-// NEXT_PUBLIC_SUBSCRIBE_ENDPOINT tidak ada yang dikirim, dan form mengatakannya terus terang.
-const SUBSCRIBE_ENDPOINT = process.env.NEXT_PUBLIC_SUBSCRIBE_ENDPOINT;
-
 type Status = { kind: "" | "info" | "ok" | "error"; text: string };
 
-async function send(endpoint: string | undefined, payload: unknown, msgs: { ok: string; prototype: string }, set: (s: Status) => void, done: () => void) {
-  if (!endpoint) { set({ kind: "info", text: msgs.prototype }); return; }
-  set({ kind: "info", text: "Mengirim…" });
-  try {
-    const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    done();
-    set({ kind: "ok", text: msgs.ok });
-  } catch {
-    set({ kind: "error", text: "Gagal mengirim. Periksa koneksi internet lalu coba lagi." });
-  }
-}
-
 export function SubscribeForm({ id, title = "Dapatkan kabar formasi baru", pendidikan }: { id: string; title?: string; pendidikan?: Option[] }) {
-  const [err, setErr] = useState("");
-  const [status, setStatus] = useState<Status>({ kind: "", text: "" });
-  const [busy, setBusy] = useState(false);
-  const [formKey, setFormKey] = useState(0);
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const [err, setErr] = useState<string | undefined>();
+  const [state, action, pending] = useActionState<SubscribeState, FormData>(subscribeEmail, {});
+  const fieldErr = err ?? state.fieldError ?? "";
+  const status: Status = pending ? { kind: "info", text: "Menyimpan…" }
+    : state.ok ? { kind: "ok", text: "Terima kasih, emailmu sudah terdaftar untuk kabar CPNS." }
+    : state.error ? { kind: "error", text: state.error } : { kind: "", text: "" };
+  const check = (e: FormEvent<HTMLFormElement>) => {
     const typed = String(new FormData(e.currentTarget).get("email") ?? "").trim();
     const msg = emailError(typed);
     setErr(msg);
-    if (msg) { setStatus({ kind: "", text: "" }); document.getElementById(`${id}-email`)?.focus(); return; }
-    const jurusan = String(new FormData(e.currentTarget).get("jurusan") ?? "").trim();
-    setBusy(true);
-    await send(SUBSCRIBE_ENDPOINT, { email: typed, jurusan }, {
-      ok: "Terima kasih, kamu sudah terdaftar. Cek email untuk konfirmasi.",
-      prototype: "Email sudah benar, tetapi belum disimpan: langganan belum aktif di versi prototipe ini.",
-    }, setStatus, () => setFormKey((k) => k + 1));
-    setBusy(false);
+    if (!msg) return;
+    e.preventDefault();
+    document.getElementById(`${id}-email`)?.focus();
   };
   return (
-    <form className="subscribe" id={id} noValidate aria-labelledby={`${id}-title`} onSubmit={submit} key={formKey}>
+    <form className="subscribe" id={id} noValidate aria-labelledby={`${id}-title`} action={action} onSubmit={check}>
       <div className="sub-copy">
         <h2 id={`${id}-title`}>{title}</h2>
         <p>Kami kirim email saat ada formasi CPNS baru, perubahan jadwal seleksi, atau pengumuman penting. Tanpa spam, bisa berhenti kapan saja.</p>
@@ -53,12 +32,14 @@ export function SubscribeForm({ id, title = "Dapatkan kabar formasi baru", pendi
         <div>
           <label className="lbl" htmlFor={`${id}-email`}>Email</label>
           <input className="input" id={`${id}-email`} name="email" type="email" inputMode="email" autoComplete="email" placeholder="email@contoh.com" required
-            aria-describedby={`${id}-err`} aria-invalid={Boolean(err)}
-            onChange={(e) => { if (err) setErr(emailError(e.target.value.trim())); }} />
-          <p className="err" id={`${id}-err`}>{err}</p>
+            aria-describedby={`${id}-err`} aria-invalid={Boolean(fieldErr)}
+            defaultValue={state.email} onChange={(e) => { if (fieldErr) setErr(emailError(e.target.value.trim())); }} />
+          <p className="err" id={`${id}-err`}>{fieldErr}</p>
         </div>
         {pendidikan && <Combobox id={`${id}-pend`} name="jurusan" label="Jurusan" placeholder="Opsional, agar kabar sesuai jurusanmu" options={pendidikan} empty="Tidak ada jurusan yang cocok." clearLabel="Hapus jurusan" />}
-        <button className="btn btn-primary" type="submit" disabled={busy}>Langganan kabar CPNS</button>
+        {/* jebakan bot: tak terlihat dan tak bisa difokus pengguna */}
+        <div className="hp" aria-hidden="true"><label>Situs web <input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+        <button className="btn btn-primary" type="submit" disabled={pending}>Langganan kabar CPNS</button>
         <p className={`form-status ${status.kind}`} role="status" aria-live="polite">{status.text}</p>
       </div>
     </form>

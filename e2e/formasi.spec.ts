@@ -178,7 +178,7 @@ test("kalkulator SKD", async ({ page }) => {
   await expect(page.locator("#c-twk")).toHaveAttribute("aria-invalid", "true");
 });
 
-test("formulir langganan & kontak: validasi, langganan jujur belum tersimpan, pesan kontak terkirim", async ({ page, baseURL }) => {
+test("formulir langganan & kontak: validasi, langganan tersimpan, pesan kontak terkirim", async ({ page, baseURL }) => {
   // IP acak per tes agar pembatas 5 pesan per 10 menit tidak terpicu saat tes diulang (di produksi Caddy menimpa header ini)
   await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.9.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` });
   const external: string[] = [];
@@ -189,7 +189,8 @@ test("formulir langganan & kontak: validasi, langganan jujur belum tersimpan, pe
   await expect(page.locator("#sub-foot-err")).toHaveText("Format email belum benar, contoh: nama@gmail.com.");
   await page.fill("#sub-foot-email", "nama@gmail.com");
   await page.locator("#sub-foot button[type=submit]").click();
-  await expect(page.locator("#sub-foot .form-status")).toContainText("belum disimpan");
+  await expect(page.locator("#sub-foot .form-status")).toHaveText("Terima kasih, emailmu sudah terdaftar untuk kabar CPNS.");
+  await expect(page.locator("#sub-foot-email")).toHaveValue("");
   await page.goto("/kontak");
   await expect(page.locator(".routes li")).toHaveCount(4);
   await expect(page.locator(".routes a").first()).toHaveAttribute("href", "https://helpdesk-sscasn.bkn.go.id");

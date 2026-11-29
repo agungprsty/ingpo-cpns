@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validateContact } from "./contact.ts";
+import { validateContact, validateSubscribe } from "./contact.ts";
 
 const ok = { topik: "saran", nama: "Budi", email: "budi@contoh.com", pesan: "Tolong tambahkan filter berdasarkan provinsi penempatan." };
 
@@ -26,4 +26,11 @@ test("topik asing jadi lainnya, isian dipotong ke batas, nilai bukan string aman
   assert.equal(r.values.topik, "lainnya");
   assert.equal(r.values.nama.length, 100);
   assert.equal(validateContact({ topik: 1, email: null, pesan: ["a"] }).data, null);
+});
+
+test("langganan email: normalisasi huruf kecil, jurusan opsional, tolak email tak sah", () => {
+  assert.deepEqual(validateSubscribe({ email: " Budi@Contoh.COM ", jurusan: "  " }).data, { email: "budi@contoh.com", jurusan: null });
+  assert.deepEqual(validateSubscribe({ email: "budi@contoh.com", jurusan: "S1 Teknik Informatika" }).data, { email: "budi@contoh.com", jurusan: "S1 Teknik Informatika" });
+  assert.equal(validateSubscribe({ email: "bukan-email" }).data, null);
+  assert.match(validateSubscribe({ email: "" }).error, /Isi alamat email/);
 });

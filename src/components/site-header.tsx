@@ -10,8 +10,6 @@ const NAV = [
   { href: "/instansi", label: "Instansi" },
   { href: "/jadwal", label: "Jadwal" },
   { href: "/skd", label: "SKD" },
-  { href: "/tentang", label: "Tentang" },
-  { href: "/kontak", label: "Kontak" },
 ];
 
 const onThemeChange = (cb: () => void) => {

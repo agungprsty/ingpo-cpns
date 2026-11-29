@@ -80,6 +80,15 @@ export const messages = pgTable(
   (t) => [index().on(t.createdAt)],
 );
 
+/** Pelanggan kabar CPNS dari formulir langganan email. */
+export const subscribers = pgTable("subscribers", {
+  id: serial().primaryKey(),
+  email: text().notNull().unique(),
+  jurusan: text(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
 /**
  * Analitik pihak pertama: tampilan halaman & klik di situs publik. Tanpa cookie dan tanpa IP:
  * `visitor` = hash(IP + browser + kunci harian), jadi pengunjung tidak bisa dilacak lintas hari.

@@ -41,3 +41,14 @@ test("pembatas: blokir setelah 5 gagal, buka lagi setelah jendela waktu, reset s
   lim.fail("ip2", 0); lim.reset("ip2");
   assert.equal(lim.blockedFor("ip2", 1), 0);
 });
+
+test("pembatas: kunci lama dibuang saat mencapai batas kapasitas", () => {
+  const lim = createLimiter(1, 1000, 2);
+  lim.fail("a", 0);
+  lim.fail("b", 0);
+  assert.ok(lim.blockedFor("a", 10) > 0);
+  lim.fail("c", 10); // kapasitas 2 penuh dan belum kedaluwarsa -> kunci tertua ("a") dibuang
+  assert.equal(lim.blockedFor("a", 10), 0);
+  assert.ok(lim.blockedFor("b", 10) > 0);
+  assert.ok(lim.blockedFor("c", 10) > 0);
+});

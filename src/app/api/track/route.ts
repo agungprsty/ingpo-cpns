@@ -9,19 +9,25 @@ import { SITE_URL } from "@/lib/format";
 // Penerima analitik pihak pertama (dikirim navigator.sendBeacon dari situs publik).
 const SITE_HOST = new URL(SITE_URL).hostname.replace(/^www\./, "");
 const SECRET = process.env.ADMIN_SESSION_SECRET || process.env.CRON_SECRET || "anticpns";
-// Longgar karena operator seluler memakai CGNAT: ribuan pengguna bisa berbagi satu IP. Tujuannya hanya menahan banjir.
+// Longgar karena operator seluler memakai CGNAT, namun tetap menahan banjir tulis DB per IP.
 // shortcut: pembatas di memori proses; cukup untuk satu instance, pindah ke Redis bila diskalakan.
-const limiter = createLimiter(5000, 10 * 60 * 1000);
+const limiter = createLimiter(500, 10 * 60 * 1000);
 const none = (status = 204) => new Response(null, { status });
 
 export async function POST(req: Request) {
   const ua = req.headers.get("user-agent") ?? "";
   if (isBot(ua)) return none();
   const origin = req.headers.get("origin");
-  if (origin && new URL(origin).host !== req.headers.get("host")) return none(403); // hanya dari situs ini
+  if (origin) {
+    try {
+      if (new URL(origin).host !== req.headers.get("host")) return none(403); // hanya dari situs ini
+    } catch { return none(403); }
+  }
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "lokal";
   if (limiter.blockedFor(ip)) return none(429);
   limiter.fail(ip);
+  const len = Number(req.headers.get("content-length") ?? 0);
+  if (len > 2000) return none(413);
   const body = await req.text();
   if (body.length > 2000) return none(413);
   let raw: unknown;

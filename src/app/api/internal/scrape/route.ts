@@ -1,14 +1,16 @@
 import { revalidateTag } from "next/cache";
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { runScrape } from "@/scraper/run";
 
 export const maxDuration = 300;
 
+const digest = (s: string) => createHash("sha256").update(s).digest();
+
 function authorized(req: Request) {
   const secret = process.env.CRON_SECRET;
+  if (!secret || secret.length < 32) return false;
   const got = req.headers.get("authorization") ?? "";
-  const want = `Bearer ${secret}`;
-  return !!secret && got.length === want.length && timingSafeEqual(Buffer.from(got), Buffer.from(want));
+  return timingSafeEqual(digest(got), digest(`Bearer ${secret}`));
 }
 
 export async function POST(req: Request) {

@@ -5,6 +5,7 @@ import { adminConfigured, checkCredentials, createLimiter, createToken, SESSION_
 export const COOKIE = "ingpo_admin";
 const env = () => ({ username: process.env.ADMIN_USERNAME, password: process.env.ADMIN_PASSWORD, secret: process.env.ADMIN_SESSION_SECRET });
 const limiter = createLimiter();
+const globalLimiter = createLimiter(25, 15 * 60 * 1000, 1);
 
 export const isAdminConfigured = () => adminConfigured(env());
 
@@ -28,13 +29,15 @@ export type LoginResult = { error: string } | { ok: true };
 export async function login(username: string, password: string): Promise<LoginResult> {
   if (!isAdminConfigured()) return { error: "Admin belum dikonfigurasi. Isi ADMIN_USERNAME, ADMIN_PASSWORD, dan ADMIN_SESSION_SECRET minimal 32 karakter di env." };
   const key = await clientKey();
-  const wait = limiter.blockedFor(key);
+  const wait = limiter.blockedFor(key) || globalLimiter.blockedFor("all");
   if (wait) return { error: `Terlalu banyak percobaan gagal. Coba lagi dalam ${Math.ceil(wait / 60000)} menit.` };
   if (!checkCredentials(env(), username, password)) {
     limiter.fail(key);
+    globalLimiter.fail("all");
     return { error: "Username atau kata sandi salah." };
   }
   limiter.reset(key);
+  globalLimiter.reset("all");
   (await cookies()).set(COOKIE, createToken(env()), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production" && (process.env.NEXT_PUBLIC_SITE_URL ?? "").startsWith("https://"),

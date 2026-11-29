@@ -7,7 +7,7 @@ export const topikLabel = (t: string) => TOPICS.find(([v]) => v === t)?.[1] ?? t
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const PESAN_MIN = 20;
 export const PESAN_MAX = 5000;
-const MAX = { nama: 100, email: 200, formasi: 300 };
+const MAX = { nama: 100, email: 200, formasi: 300, jurusan: 200 };
 
 export function emailError(v: string) {
   if (!v) return "Isi alamat email.";
@@ -40,4 +40,12 @@ export function validateContact(raw: Partial<Record<keyof ContactValues, unknown
   if (pesanError(values.pesan)) errors.pesan = pesanError(values.pesan);
   const ok = !errors.email && !errors.pesan;
   return { values, errors, data: ok ? { ...values, nama: values.nama || null, formasi: values.topik === "koreksi" && values.formasi ? values.formasi : null } : null };
+}
+
+/** Validasi dan normalisasi isian formulir langganan email. */
+export function validateSubscribe(raw: { email?: unknown; jurusan?: unknown }) {
+  const email = String(raw.email ?? "").trim().toLowerCase();
+  const error = emailError(email);
+  const jurusan = String(raw.jurusan ?? "").trim().slice(0, MAX.jurusan) || null;
+  return { email, error, data: error ? null : { email, jurusan } };
 }

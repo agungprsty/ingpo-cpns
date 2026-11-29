@@ -22,6 +22,13 @@
       "when": 1795905699295,
       "tag": "0002_sparkling_magma",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795912142708,
+      "tag": "0003_tiny_pepper_potts",
+      "breakpoints": true
     }
   ]
 }

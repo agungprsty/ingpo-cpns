@@ -139,7 +139,7 @@ test("pindah halaman lewat menu selalu mulai dari atas", async ({ page, isMobile
   test.skip(isMobile, "nav desktop; di ponsel menu ada di dialog");
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  for (const to of ["/formasi", "/instansi", "/jadwal", "/skd", "/tentang", "/kontak", "/skd", "/"]) {
+  for (const to of ["/formasi", "/instansi", "/jadwal", "/skd", "/"]) {
     await page.locator(`.nav-links a[href="${to}"]`).click();
     await page.waitForURL((u) => u.pathname === to);
     await page.waitForLoadState("networkidle");
