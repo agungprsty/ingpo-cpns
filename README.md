@@ -36,7 +36,7 @@ ops/                          script cron scraper + backup untuk VPS
 ```
 
 Dashboard admin ada di `/admin` dengan menu: Dashboard (grafik pengunjung, KPI, daftar teratas), Pengunjung,
-Instansi, Klik, Pesan, serta Data dan scraper (kesehatan scraper, riwayat, tombol scrape manual).
+Instansi, Klik, Pesan, Subscribers, serta Data dan scraper (kesehatan scraper, riwayat, tombol scrape manual).
 Analitik bersifat pihak pertama: `src/components/analytics.tsx` mengirim tampilan halaman & klik ke `POST /api/track`,
 disimpan di tabel `events` tanpa cookie dan tanpa IP (id pengunjung = hash harian). Do Not Track dihormati.
 Hanya satu akun, dari env `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` (min. 32 karakter,
@@ -47,8 +47,7 @@ memanggil SSCASN sungguhan sehingga hanya jalan dengan `E2E_SCRAPE=1`.
 
 Pesan dari formulir kontak disimpan di tabel `messages` dan dibaca di dashboard `/admin` bagian Pesan masuk
 (balas lewat email, tandai selesai). Dilindungi kolom jebakan bot dan batas 5 pesan per 10 menit per IP.
-Formulir langganan belum punya backend karena butuh penyedia email untuk konfirmasi; tanpa
-`NEXT_PUBLIC_SUBSCRIBE_ENDPOINT` formulir itu menyatakan terus terang bahwa data belum disimpan.
+Email dari formulir langganan disimpan di tabel `subscribers` (tanpa konfirmasi email) dan dilihat di `/admin/subscribers`.
 Jangan jalankan `pnpm e2e` ke server produksi: tesnya mengirim pesan kontak sungguhan.
 
 ## Setup VPS (sekali)

@@ -1,6 +1,6 @@
 import { asc, desc, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { messages, scrapeRuns } from "@/db/schema";
+import { messages, scrapeRuns, subscribers } from "@/db/schema";
 
 // Data dashboard admin: SELALU segar (tanpa "use cache"), dibaca saat request.
 const CPNS = sql`is_active and jenis_pengadaan = 'CPNS'`;
@@ -75,3 +75,12 @@ export async function getInbox(status: "baru" | "selesai") {
   return { items, unread };
 }
 export type Inbox = Awaited<ReturnType<typeof getInbox>>["items"];
+
+// shortcut: tanpa paginasi, 500 terbaru saja; tambah paginasi kalau subscriber melewati itu.
+export async function getSubscribers() {
+  const [items, [{ total }]] = await Promise.all([
+    db.select().from(subscribers).orderBy(desc(subscribers.createdAt), desc(subscribers.id)).limit(500),
+    db.select({ total: sql<number>`count(*)::int` }).from(subscribers),
+  ]);
+  return { items, total };
+}

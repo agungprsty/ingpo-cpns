@@ -1,6 +1,11 @@
 {$SITE_DOMAIN} {
 	# Scraper hanya boleh dipanggil dari cron di host (127.0.0.1:3000), tidak dari internet.
 	respond /api/internal/* 404
+	# /api/track dibaca utuh ke memori; tanpa batas, satu request raksasa bisa membuat app OOM.
+	request_body /api/track {
+		max_size 8KB
+	}
+	header Strict-Transport-Security "max-age=31536000"
 	encode zstd gzip
 	reverse_proxy app:3000
 }
