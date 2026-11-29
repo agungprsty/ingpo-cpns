@@ -39,9 +39,6 @@ export function Motion() {
         if (el.getBoundingClientRect().top > innerHeight) {
           el.classList.add("pending");
           io.observe(el);
-        } else {
-          el.querySelectorAll<HTMLElement>("[data-count]").forEach(countUp);
-          if (el.dataset.count) countUp(el);
         }
       });
     };

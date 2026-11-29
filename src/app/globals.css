@@ -831,13 +831,14 @@ dialog.ad-dialog::backdrop { background: rgb(0 0 0 / .55); backdrop-filter: blur
 @media (min-width: 768px) { .hero-showcase { grid-template-columns: 1.15fr .85fr; gap: 32px; margin-top: 48px; } }
 .hero-art-wrap { border: 1px solid var(--hair); border-radius: 4px; overflow: hidden; background: var(--bg); }
 .hero-art { width: 100%; height: auto; display: block; object-fit: cover; }
+.hero-side { display: grid; gap: 10px; }
 .hero-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .metric-card { padding: 12px 10px; border: 1px solid var(--hair); border-radius: 4px; background: var(--surface); display: flex; flex-direction: column-reverse; gap: 4px; text-align: center; transition: border-color .2s, transform .2s var(--ease); }
 .metric-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .metric-card dt { font-size: var(--fs-2xs); color: var(--muted); font-weight: 500; line-height: 1.2; }
 .metric-card dd { font-size: clamp(1.25rem, 4.5vw, 2.25rem); font-weight: 600; line-height: 1; color: var(--ink); }
-.hero-metrics .share-btn { grid-column: 1 / -1; }
 @media (min-width: 768px) {
+  .hero-side { gap: 12px; }
   .hero-metrics { grid-template-columns: 1fr; gap: 12px; }
   .metric-card { padding: 16px 20px; text-align: left; }
   .metric-card dt { font-size: var(--fs-xs); }

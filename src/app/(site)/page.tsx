@@ -156,25 +156,27 @@ async function HomeContent() {
                 className="hero-art"
               />
             </div>
-            <dl className="hero-metrics">
-              <div className="metric-card">
-                <dt>Formasi dibuka</dt>
-                <dd className="num" data-count={stats.formasi}>{formatNumber(stats.formasi)}</dd>
-              </div>
-              <div className="metric-card">
-                <dt>Instansi aktif</dt>
-                <dd className="num" data-count={stats.instansi}>{formatNumber(stats.instansi)}</dd>
-              </div>
-              <div className="metric-card">
-                <dt>Total kursi</dt>
-                <dd className="num" data-count={stats.kursi}>{formatNumber(stats.kursi)}</dd>
-              </div>
+            <div className="hero-side">
+              <dl className="hero-metrics">
+                <div className="metric-card">
+                  <dt>Formasi dibuka</dt>
+                  <dd className="num" data-count={stats.formasi}>{formatNumber(stats.formasi)}</dd>
+                </div>
+                <div className="metric-card">
+                  <dt>Instansi aktif</dt>
+                  <dd className="num" data-count={stats.instansi}>{formatNumber(stats.instansi)}</dd>
+                </div>
+                <div className="metric-card">
+                  <dt>Total kursi</dt>
+                  <dd className="num" data-count={stats.kursi}>{formatNumber(stats.kursi)}</dd>
+                </div>
+              </dl>
               <ShareButton
                 title={HOME_TITLE}
                 text={`Cek ${formatNumber(stats.kursi)} kursi formasi CPNS 2026 sesuai jurusanmu di ${SITE_NAME}.`}
                 url={SITE_URL}
               />
-            </dl>
+            </div>
           </div>
         </div>
       </section>
