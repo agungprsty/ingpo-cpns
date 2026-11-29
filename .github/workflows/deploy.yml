@@ -21,7 +21,7 @@ jobs:
         run: |
           case "$SITE_URL" in
             https://*) echo "SITE_URL=$SITE_URL" ;;
-            *) echo "::error::Variable SITE_URL belum diisi atau bukan https. Isi di Settings > Secrets and variables > Actions > Variables, contoh https://domainmu.id"; exit 1 ;;
+            *) echo "::error::Variable SITE_URL belum diisi atau bukan https (terbaca: \"$SITE_URL\", ${#SITE_URL} karakter). Isi di Settings > Secrets and variables > Actions > Variables, contoh https://domainmu.id"; exit 1 ;;
           esac
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
