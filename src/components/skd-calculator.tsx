@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { evaluateSkd, jenisLabel, JENIS_ORDER, ruleText, SKD_MAX, type SkdScores } from "@/lib/cpns";
+import { evaluateSkd, jenisLabel, ruleText, SKD_JENIS_ORDER, SKD_MAX, type SkdScores } from "@/lib/cpns";
 
 const DESKTOP = "(min-width: 768px)";
 const onMedia = (cb: () => void) => { const m = matchMedia(DESKTOP); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
@@ -34,7 +34,7 @@ export function SkdCalculator() {
     if (FIELDS.some(({ k }) => typed[k])) setVals(typed);
     // ?jenis=... dari halaman detail formasi
     const preset = new URLSearchParams(location.search).get("jenis");
-    if (preset && (JENIS_ORDER as readonly string[]).includes(preset)) setJenis(preset);
+    if (preset && (SKD_JENIS_ORDER as readonly string[]).includes(preset)) setJenis(preset);
   }, []);
   const checks = Object.fromEntries(FIELDS.map(({ k }) => [k, validate(k, vals[k])])) as Record<Key, ReturnType<typeof validate>>;
   const hasError = FIELDS.some(({ k }) => checks[k].error);
@@ -48,7 +48,7 @@ export function SkdCalculator() {
           <fieldset>
             <legend className="lbl">Jenis formasi</legend>
             <div className="seg">
-              {JENIS_ORDER.map((j) => (
+              {SKD_JENIS_ORDER.map((j) => (
                 <label key={j}><input type="radio" name="jenis" value={j} checked={jenis === j} onChange={() => setJenis(j)} /><span>{jenisLabel(j)}</span></label>
               ))}
             </div>
@@ -57,7 +57,7 @@ export function SkdCalculator() {
           <div>
             <label className="lbl" htmlFor="c-jenis">Jenis formasi</label>
             <select className="input" id="c-jenis" name="jenis" value={jenis} onChange={(e) => setJenis(e.target.value)}>
-              {JENIS_ORDER.map((j) => (
+              {SKD_JENIS_ORDER.map((j) => (
                 <option key={j} value={j}>{jenisLabel(j)}</option>
               ))}
             </select>

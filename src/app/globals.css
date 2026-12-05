@@ -540,6 +540,21 @@ select.input { appearance: none; max-width: 100%; min-width: 0; overflow: hidden
 .rules-table th { font-size: var(--fs-xs); color: var(--muted); font-weight: 600; border-bottom-color: var(--ink); }
 .rules-table td:first-child { font-weight: 600; }
 .table-scroll { overflow-x: auto; }
+.kisi-grid { display: grid; gap: 16px; margin-top: 22px; }
+@media (min-width: 960px) { .kisi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } }
+.kisi-card { padding: 18px; border: 1px solid var(--hair); border-radius: var(--r-card); background: var(--bg); display: grid; gap: 14px; }
+.kisi-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 12px; padding-bottom: 12px; border-bottom: 1px solid var(--hair); }
+.kisi-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: var(--fs-2xs); font-weight: 700; letter-spacing: 0.04em; margin-bottom: 6px; }
+.kisi-head h3 { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
+.kisi-meta { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); white-space: nowrap; }
+.kisi-desc { font-size: var(--fs-xs); color: var(--muted); line-height: 1.5; }
+.kisi-group { display: grid; gap: 8px; }
+.kisi-group-title { font-size: var(--fs-xs); font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; padding-top: 4px; }
+.kisi-list { list-style: none; display: grid; gap: 10px; }
+.kisi-list li { display: grid; gap: 2px; font-size: var(--fs-sm); line-height: 1.45; }
+.kisi-list b { font-weight: 600; color: var(--ink); }
+.kisi-list span { font-size: var(--fs-xs); color: var(--muted); }
+.kisi-note { margin-top: 18px; padding: 14px 16px; border-left: 3px solid var(--accent); border-radius: 0 var(--r-btn) var(--r-btn) 0; background: var(--bg); font-size: var(--fs-xs); color: var(--muted); line-height: 1.55; }
 
 /* Tentang */
 .prose { display: grid; gap: 14px; }

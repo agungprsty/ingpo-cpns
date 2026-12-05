@@ -49,7 +49,14 @@ export function regStatus(today: string) {
 
 // ---------- Jenis formasi ----------
 export const JENIS_ORDER = ["UMUM", "LULUSAN TERBAIK", "PENYANDANG DISABILITAS", "PUTRA/PUTRI PAPUA"] as const;
-const JENIS_LABEL: Record<string, string> = { "UMUM": "Umum", "LULUSAN TERBAIK": "Lulusan terbaik", "PENYANDANG DISABILITAS": "Disabilitas", "PUTRA/PUTRI PAPUA": "Putra/putri Papua" };
+export const SKD_JENIS_ORDER = ["UMUM", "LULUSAN TERBAIK", "DIASPORA", "PENYANDANG DISABILITAS", "PUTRA/PUTRI PAPUA"] as const;
+const JENIS_LABEL: Record<string, string> = {
+  "UMUM": "Umum",
+  "LULUSAN TERBAIK": "Lulusan terbaik",
+  "DIASPORA": "Diaspora",
+  "PENYANDANG DISABILITAS": "Disabilitas",
+  "PUTRA/PUTRI PAPUA": "Putra/putri Papua",
+};
 export const jenisLabel = (j: string) => JENIS_LABEL[j] ?? j;
 
 // ---------- SKD 2026 ----------
@@ -60,9 +67,82 @@ export const SKD_UMUM: SkdScores = { twk: 65, tiu: 80, tkp: 166 };
 export const SKD_RULES: Record<string, Rule> = {
   "UMUM": { each: SKD_UMUM },
   "LULUSAN TERBAIK": { total: 311, tiu: 85 },
+  "DIASPORA": { total: 311, tiu: 85 },
   "PENYANDANG DISABILITAS": { total: 286, tiu: 60 },
   "PUTRA/PUTRI PAPUA": { total: 286, tiu: 60 },
 };
+
+export type SkdKisiItem = {
+  tag: string;
+  nama: string;
+  kelompok?: string;
+  ringkas: string;
+};
+
+export type SkdSubtestKisi = {
+  kode: "TWK" | "TIU" | "TKP";
+  nama: string;
+  soal: number;
+  maks: number;
+  ambangUmum: number;
+  ringkas: string;
+  materi: readonly SkdKisiItem[];
+};
+
+/** Kisi-kisi resmi 21 sub-materi SKD CPNS 2026 menurut Lampiran I huruf F KepmenPANRB 674/2026. */
+export const SKD_KISI_2026: readonly SkdSubtestKisi[] = [
+  {
+    kode: "TWK",
+    nama: "Tes Wawasan Kebangsaan",
+    soal: 30,
+    maks: 150,
+    ambangUmum: 65,
+    ringkas: "5 materi pokok dengan bobot benar 5 dan salah atau kosong 0.",
+    materi: [
+      { tag: "twk.nasionalisme", nama: "Nasionalisme", ringkas: "Cinta tanah air, kesadaran berbangsa dan bernegara, penghargaan keberagaman, dan persatuan." },
+      { tag: "twk.integritas", nama: "Integritas", ringkas: "Keselarasan pikiran, perkataan, dan tindakan atas dasar kejujuran, tanggung jawab, dan moral." },
+      { tag: "twk.bela_negara", nama: "Bela Negara", ringkas: "Aktualisasi lima nilai dasar bela negara untuk menjaga kedaulatan dan keselamatan bangsa." },
+      { tag: "twk.empat_konsensus", nama: "Empat Konsensus Kebangsaan", ringkas: "Pancasila, UUD NRI 1945, NKRI, dan Bhinneka Tunggal Ika sebagai landasan bernegara." },
+      { tag: "twk.bahasa_indonesia", nama: "Bahasa Indonesia", ringkas: "Kebahasaan dan literasi berbahasa Indonesia untuk memahami, mengevaluasi, dan merefleksi teks." },
+    ],
+  },
+  {
+    kode: "TIU",
+    nama: "Tes Intelegensia Umum",
+    soal: 35,
+    maks: 175,
+    ambangUmum: 80,
+    ringkas: "3 kemampuan dan 10 sub-materi dengan bobot benar 5 dan salah atau kosong 0.",
+    materi: [
+      { tag: "tiu.verbal.silogisme", kelompok: "Verbal", nama: "Silogisme", ringkas: "Penalaran deduktif dari premis untuk menarik satu simpulan logis yang pasti benar." },
+      { tag: "tiu.verbal.induktif", kelompok: "Verbal", nama: "Penalaran Induktif", ringkas: "Mengenali pola atau tren dari beberapa informasi terpisah untuk merumuskan generalisasi terkuat." },
+      { tag: "tiu.verbal.analitis", kelompok: "Verbal", nama: "Analitis", ringkas: "Mengurai informasi kompleks, hubungan antar variabel, dan syarat batasan." },
+      { tag: "tiu.numerik.berhitung", kelompok: "Numerik", nama: "Berhitung", ringkas: "Operasi hitung sederhana dan cepat." },
+      { tag: "tiu.numerik.deret", kelompok: "Numerik", nama: "Deret Angka", ringkas: "Membaca pola hubungan dan kelanjutan barisan angka." },
+      { tag: "tiu.numerik.perbandingan_kuantitatif", kelompok: "Numerik", nama: "Perbandingan Kuantitatif", ringkas: "Menarik simpulan dari dua atau tiga data kuantitatif." },
+      { tag: "tiu.numerik.soal_cerita", kelompok: "Numerik", nama: "Soal Cerita", ringkas: "Analisis kuantitatif berbasis informasi kasus sehari-hari." },
+      { tag: "tiu.figural.serial", kelompok: "Figural", nama: "Serial", ringkas: "Melihat pola urutan perubahan dalam rangkaian gambar." },
+      { tag: "tiu.figural.analogi", kelompok: "Figural", nama: "Analogi", ringkas: "Menerapkan hubungan perubahan dua gambar pada pasangan gambar lain." },
+      { tag: "tiu.figural.matriks", kelompok: "Figural", nama: "Penalaran Matriks", ringkas: "Memahami pola gambar dari berbagai perspektif baris, kolom, dan diagonal." },
+    ],
+  },
+  {
+    kode: "TKP",
+    nama: "Tes Karakteristik Pribadi",
+    soal: 45,
+    maks: 225,
+    ambangUmum: 166,
+    ringkas: "6 aspek perilaku kerja dengan bobot jawaban 1 sampai 5 dan kosong bernilai 0.",
+    materi: [
+      { tag: "tkp.pelayanan_publik", nama: "Pelayanan Publik", ringkas: "Ramah, cekatan, tanpa pamrih, dan terus memperbaiki mutu layanan." },
+      { tag: "tkp.jejaring_kerja", nama: "Jejaring Kerja", ringkas: "Membangun kolaborasi internal dan eksternal demi tujuan organisasi." },
+      { tag: "tkp.sosial_budaya", nama: "Sosial Budaya", ringkas: "Membangun relasi sosial positif dengan menghargai keragaman latar belakang." },
+      { tag: "tkp.tik", nama: "Adaptasi TIK", ringkas: "Memanfaatkan teknologi informasi secara bijak, efektif, dan sesuai prinsip etis." },
+      { tag: "tkp.profesionalisme", nama: "Profesionalisme", ringkas: "Menampilkan keahlian, akuntabilitas, integritas, dan komitmen kerja." },
+      { tag: "tkp.anti_radikalisme", nama: "Anti Radikalisme", ringkas: "Menolak kekerasan serta pemaksaan kehendak dan menghormati perbedaan yang sejalan Pancasila." },
+    ],
+  },
+] as const;
 export function ruleText(jenis: string) {
   const r = SKD_RULES[jenis] ?? SKD_RULES.UMUM;
   return "each" in r ? `TWK ${r.each.twk}, TIU ${r.each.tiu}, dan TKP ${r.each.tkp}` : `Total ${r.total} dan TIU ${r.tiu}`;
