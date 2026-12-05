@@ -1,8 +1,9 @@
 import { desc, eq, sql } from "drizzle-orm";
 import { db } from "../db/index.ts";
 import { formasi, scrapeRuns } from "../db/schema.ts";
-import { normalizeRow, responseSchema } from "./normalize.ts";
+import { eventsResponseSchema, type FormasiRow, normalizeRow, responseSchema } from "./normalize.ts";
 
+export const EVENTS_URL = "https://api-rekrutmen.bkn.go.id/portal/api/event";
 export const SPF_URL = "https://api-rekrutmen.bkn.go.id/portal/api/spf";
 const SOURCE = "sscasn-spf";
 const MIN_RATIO = 0.5; // pengaman: tolak kalau jumlah baris turun drastis vs run sukses terakhir
@@ -31,18 +32,29 @@ export async function runScrape(): Promise<ScrapeResult> {
     (await db.update(scrapeRuns).set({ ...v, finishedAt: new Date() }).where(eq(scrapeRuns.id, run.id)).returning())[0];
 
   try {
-    const userAgent = getRandomUserAgent();
-    const res = await fetch(SPF_URL, {
-      headers: { "User-Agent": userAgent },
-      signal: AbortSignal.timeout(120_000),
-      cache: "no-store",
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    // shortcut: seluruh response dimuat ke memori (±6,6 MB untuk 2,5 rb baris). Pakai streaming parser kalau > ~200 MB.
-    const parsed = responseSchema.safeParse(await res.json());
-    if (!parsed.success) throw new Error(`Skema berubah: ${parsed.error.issues.slice(0, 3).map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`);
+    const headers = { "User-Agent": getRandomUserAgent() };
+    const fetchJson = async (url: string) => {
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(120_000), cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status} (${url})`);
+      return res.json();
+    };
 
-    const rows = parsed.data.data.map(normalizeRow);
+    const eventsParsed = eventsResponseSchema.safeParse(await fetchJson(EVENTS_URL));
+    if (!eventsParsed.success) {
+      throw new Error(`Skema event berubah: ${eventsParsed.error.issues.slice(0, 3).map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`);
+    }
+
+    // ponytail: seluruh response per event dimuat ke memori (~55 MB terbesar); pakai streaming parser jika > ~200 MB.
+    const byId = new Map<string, FormasiRow>();
+    for (const ev of eventsParsed.data.data) {
+      const parsed = responseSchema.safeParse(await fetchJson(`${SPF_URL}/${encodeURIComponent(ev.event_id)}`));
+      if (!parsed.success) {
+        throw new Error(`Skema berubah (${ev.nama_event}): ${parsed.error.issues.slice(0, 3).map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`);
+      }
+      for (const r of parsed.data.data) byId.set(r.id, normalizeRow(r));
+    }
+
+    const rows = [...byId.values()];
     const [lastOk] = await db
       .select({ fetched: scrapeRuns.fetched })
       .from(scrapeRuns)
@@ -52,6 +64,7 @@ export async function runScrape(): Promise<ScrapeResult> {
     if (lastOk?.fetched && rows.length < lastOk.fetched * MIN_RATIO) {
       return finish({ status: "aborted", fetched: rows.length, error: `Baris turun ${lastOk.fetched} -> ${rows.length}` });
     }
+    if (rows.length === 0) throw new Error("Response SSCASN kosong");
 
     const counts = await db.transaction(async (tx) => {
       const [{ locked }] = await tx.execute<{ locked: boolean }>(sql`select pg_try_advisory_xact_lock(hashtext(${SOURCE})) as locked`);

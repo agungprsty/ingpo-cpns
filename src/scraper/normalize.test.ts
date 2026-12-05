@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { normalizeRow, plainText, responseSchema, slugify } from "./normalize.ts";
+import { eventsResponseSchema, normalizeRow, plainText, responseSchema, slugify } from "./normalize.ts";
 
 const fixture = JSON.parse(
   readFileSync(new URL("./__fixtures__/spf-sample.json", import.meta.url), "utf8"),
@@ -23,6 +23,18 @@ test("fixture asli SSCASN lolos validasi dan ternormalisasi", () => {
 
   assert.ok(rows.some((r) => r.isButuhStr === true));
   assert.ok(rows.every((r) => r.instansiSlug === slugify(r.instansi)));
+});
+
+test("eventsResponseSchema memvalidasi daftar event SSCASN", () => {
+  assert.equal(
+    eventsResponseSchema.safeParse({
+      error: false,
+      data: [{ event_id: "01a1f6d0-b9de-7098-8ffc-ea929f5ad285", nama_event: "Seleksi CASN Nasional 2026" }],
+    }).success,
+    true,
+  );
+  assert.equal(eventsResponseSchema.safeParse({ error: false, data: [] }).success, false);
+  assert.equal(eventsResponseSchema.safeParse({ error: true, data: [] }).success, false);
 });
 
 test("response error atau bentuk berubah ditolak", () => {

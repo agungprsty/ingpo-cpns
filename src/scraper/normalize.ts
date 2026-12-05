@@ -27,6 +27,11 @@ const rowSchema = z.looseObject({
   persyaratan: z.array(persyaratanSchema).nullish(),
 });
 
+export const eventsResponseSchema = z.object({
+  error: z.literal(false),
+  data: z.array(z.looseObject({ event_id: z.uuid(), nama_event: z.string().min(1) })).min(1),
+});
+
 export const responseSchema = z.object({ error: z.literal(false), data: z.array(rowSchema) });
 
 export type SourceRow = z.infer<typeof rowSchema>;
