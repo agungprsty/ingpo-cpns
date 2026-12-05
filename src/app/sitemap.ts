@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "", freq: "hourly", priority: 1.0 },
     { path: "/formasi", freq: "hourly", priority: 0.9 },
     { path: "/instansi", freq: "hourly", priority: 0.9 },
+    { path: "/bantu-pilih", freq: "daily", priority: 0.9 },
     { path: "/jadwal", freq: "daily", priority: 0.8 },
     { path: "/skd", freq: "daily", priority: 0.8 },
     { path: "/funfact", freq: "daily", priority: 0.8 },

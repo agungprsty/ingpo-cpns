@@ -17,7 +17,7 @@ const meta = (page: Page) => page.evaluate(() => {
   };
 });
 
-const STATIC = ["/", "/formasi", "/instansi", "/jadwal", "/skd", "/funfact", "/tentang", "/kontak"];
+const STATIC = ["/", "/formasi", "/instansi", "/bantu-pilih", "/jadwal", "/skd", "/funfact", "/tentang", "/kontak"];
 
 test("halaman utama: judul unik berkata kunci, deskripsi pas, canonical, gambar pratinjau, dan JSON-LD", async ({ page }) => {
   const titles = new Set<string>();
@@ -58,6 +58,10 @@ test("halaman jurusan & instansi diindeks dengan canonical sendiri; filter campu
   await page.goto("/instansi?urut=ketat");
   m = await meta(page);
   expect(new URL(m.canonical!).pathname).toBe("/instansi");
+  expect(m.robots).toBe("noindex, follow");
+  await page.goto("/bantu-pilih?jurusan=S-1+HUKUM&penempatan=Sumatera");
+  m = await meta(page);
+  expect(new URL(m.canonical!).pathname).toBe("/bantu-pilih");
   expect(m.robots).toBe("noindex, follow");
 });
 
@@ -119,6 +123,7 @@ test("sitemap, robots, llms.txt, manifest, gambar pratinjau, dan ikon", async ({
   expect(llms.headers()["content-type"]).toContain("text/plain");
   const llmsText = await llms.text();
   expect(llmsText).toContain("# antiCPNS");
+  expect(llmsText).toContain("/bantu-pilih");
   expect(llmsText).toContain("KepmenPANRB 674/2026");
   expect(llmsText).toContain("/formasi?instansi=");
   const manifest = await request.get("/manifest.webmanifest");

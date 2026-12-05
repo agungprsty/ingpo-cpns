@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   keywords: [
     "CPNS 2026",
     "formasi CPNS 2026",
+    "rekomendasi formasi CPNS 2026",
+    "bantu pilih formasi CPNS",
+    "penempatan CPNS 2026",
     "SSCASN BKN",
     "pelamar CPNS 2026",
     "rasio persaingan CPNS 2026",

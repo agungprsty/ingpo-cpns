@@ -154,7 +154,8 @@ async function HomeContent() {
               />
               <div className="compete-foot reveal">
                 <div className="cta-row">
-                  <Link className="btn btn-primary" href="/instansi?urut=ketat">Lihat persaingan {comp.items.length} instansi</Link>
+                  <Link className="btn btn-primary" href="/bantu-pilih">Bingung? Coba Bantu Pilih</Link>
+                  <Link className="btn btn-secondary" href="/instansi?urut=ketat">Lihat persaingan {comp.items.length} instansi</Link>
                   <ShareButton
                     title={HOME_TITLE}
                     text={`Cek peta persaingan CPNS 2026: ${formatNumber(comp.totals.pelamar)} pelamar untuk ${formatNumber(stats.kursi)} kursi di ${stats.instansi} instansi.`}

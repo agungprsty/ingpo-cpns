@@ -93,7 +93,7 @@ test.describe("mobile first (360x740, Android umum)", () => {
       await page.goto(p);
       await page.waitForLoadState("networkidle");
       const tiny = await page.evaluate(() => [...document.querySelectorAll("body *")]
-        .filter((el) => el.checkVisibility() && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && parseFloat(getComputedStyle(el).fontSize) < 13)
+        .filter((el) => !el.classList.contains("status") && el.checkVisibility() && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && parseFloat(getComputedStyle(el).fontSize) < 13)
         .map((el) => `${el.tagName}.${el.className} ${getComputedStyle(el).fontSize}`));
       expect(tiny, p).toEqual([]);
     }

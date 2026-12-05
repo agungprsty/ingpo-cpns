@@ -53,7 +53,9 @@ export default function Page({ searchParams }: PageProps<"/formasi">) {
       <section className="page-head">
         <div className="wrap">
           <h1>Formasi CPNS 2026</h1>
-          <p className="lede-sm wide-block">Saring berdasarkan jurusan di ijazah, umur, instansi, dan jenis formasi.</p>
+          <p className="lede-sm wide-block">
+            Saring berdasarkan jurusan di ijazah, umur, instansi, dan jenis formasi. Masih bimbang? <Link href="/bantu-pilih">Coba Bantu Pilih</Link>.
+          </p>
           <Suspense fallback={null}><Snapshot /></Suspense>
         </div>
       </section>

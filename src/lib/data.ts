@@ -2,6 +2,7 @@ import { and, asc, desc, eq, gte, ilike, lte, ne, or, sql, type SQL } from "driz
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { formasi, pelamarSnapshots, scrapeRuns } from "@/db/schema";
+import { expandLokasiTiers } from "@/lib/advisor";
 import { mergeInstansiWithPelamar, type PelamarSnapshot } from "@/lib/pelamar";
 import { plainText } from "@/scraper/normalize";
 
@@ -64,7 +65,7 @@ export async function getFunFacts() {
   "use cache";
   cacheLife("hours");
   cacheTag("formasi");
-  const [[maxGaji], [maxKursi], [maxUsia], [strCount]] = await Promise.all([
+  const [[maxGaji], [maxKursi], [maxUsia], [agg], [mostJurusan]] = await Promise.all([
     db.select({ id: formasi.id, namaJabatan: formasi.namaJabatan, instansi: formasi.instansi, gaji: sql<number>`coalesce(${formasi.penghasilanMax}, ${formasi.penghasilanMin})` })
       .from(formasi).where(and(CPNS, sql`coalesce(${formasi.penghasilanMax}, ${formasi.penghasilanMin}) is not null`))
       .orderBy(desc(sql`coalesce(${formasi.penghasilanMax}, ${formasi.penghasilanMin})`), desc(formasi.jumlah)).limit(1),
@@ -72,9 +73,60 @@ export async function getFunFacts() {
       .from(formasi).where(CPNS).orderBy(desc(formasi.jumlah)).limit(1),
     db.select({ id: formasi.id, namaJabatan: formasi.namaJabatan, instansi: formasi.instansi, usiaMax: formasi.usiaMax })
       .from(formasi).where(and(CPNS, sql`${formasi.usiaMax} is not null`)).orderBy(desc(formasi.usiaMax), desc(formasi.jumlah)).limit(1),
-    db.execute<{ total: number }>(sql`select count(*)::int as total from formasi where ${CPNS} and ${formasi.isButuhStr} = true`),
+    db.execute<{
+      butuh_str: number;
+      single_seat: number;
+      over35_f: number;
+      over35_k: number;
+      slta_f: number;
+      slta_k: number;
+      cumlaude_f: number;
+      cumlaude_k: number;
+      disab_f: number;
+      disab_k: number;
+      papua_f: number;
+      papua_k: number;
+    }>(sql`
+      select
+        count(*) filter (where ${formasi.isButuhStr} = true)::int as butuh_str,
+        count(*) filter (where ${formasi.jumlah} = 1)::int as single_seat,
+        count(*) filter (where ${formasi.usiaMax} > 35)::int as over35_f,
+        coalesce(sum(${formasi.jumlah}) filter (where ${formasi.usiaMax} > 35), 0)::int as over35_k,
+        count(*) filter (where ${formasi.pendidikan} && array['SLTA SEDERAJAT']::text[])::int as slta_f,
+        coalesce(sum(${formasi.jumlah}) filter (where ${formasi.pendidikan} && array['SLTA SEDERAJAT']::text[]), 0)::int as slta_k,
+        count(*) filter (where ${formasi.jenisFormasi} = 'LULUSAN TERBAIK')::int as cumlaude_f,
+        coalesce(sum(${formasi.jumlah}) filter (where ${formasi.jenisFormasi} = 'LULUSAN TERBAIK'), 0)::int as cumlaude_k,
+        count(*) filter (where ${formasi.jenisFormasi} = 'PENYANDANG DISABILITAS')::int as disab_f,
+        coalesce(sum(${formasi.jumlah}) filter (where ${formasi.jenisFormasi} = 'PENYANDANG DISABILITAS'), 0)::int as disab_k,
+        count(*) filter (where ${formasi.jenisFormasi} = 'PUTRA/PUTRI PAPUA')::int as papua_f,
+        coalesce(sum(${formasi.jumlah}) filter (where ${formasi.jenisFormasi} = 'PUTRA/PUTRI PAPUA'), 0)::int as papua_k
+      from formasi where ${CPNS}
+    `),
+    db.select({
+      id: formasi.id,
+      namaJabatan: formasi.namaJabatan,
+      instansi: formasi.instansi,
+      jumlah: formasi.jumlah,
+      jurusanCount: sql<number>`coalesce(array_length(${formasi.pendidikan}, 1), 0)::int`,
+    })
+      .from(formasi).where(and(CPNS, sql`${formasi.pendidikan} is not null`))
+      .orderBy(desc(sql`coalesce(array_length(${formasi.pendidikan}, 1), 0)`), desc(formasi.jumlah)).limit(1),
   ]);
-  return { maxGaji: maxGaji ?? null, maxKursi: maxKursi ?? null, maxUsia: maxUsia ?? null, butuhStr: strCount?.total ?? 0 };
+  return {
+    maxGaji: maxGaji ?? null,
+    maxKursi: maxKursi ?? null,
+    maxUsia: maxUsia ?? null,
+    mostJurusan: mostJurusan ?? null,
+    butuhStr: agg?.butuh_str ?? 0,
+    singleSeat: agg?.single_seat ?? 0,
+    over35: { formasi: agg?.over35_f ?? 0, kursi: agg?.over35_k ?? 0 },
+    slta: { formasi: agg?.slta_f ?? 0, kursi: agg?.slta_k ?? 0 },
+    khusus: {
+      cumlaude: { formasi: agg?.cumlaude_f ?? 0, kursi: agg?.cumlaude_k ?? 0 },
+      disabilitas: { formasi: agg?.disab_f ?? 0, kursi: agg?.disab_k ?? 0 },
+      papua: { formasi: agg?.papua_f ?? 0, kursi: agg?.papua_k ?? 0 },
+    },
+  };
 }
 
 export async function searchFormasi(p: SearchParams) {
@@ -106,6 +158,47 @@ export async function searchFormasi(p: SearchParams) {
     db.select({ total: sql<number>`count(*)::int`, kursi: sql<number>`coalesce(sum(${formasi.jumlah}), 0)::int` }).from(formasi).where(cond),
   ]);
   return { rows, total: t.total, kursi: t.kursi, n };
+}
+
+export async function getAdvisorCandidates(p: { pendidikan: string; umur?: number; jenis?: string; penempatan?: string }) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("formasi");
+  const P = p.pendidikan.trim().toUpperCase();
+  if (!P) return [];
+  const opts = await getOptions();
+  const exact = opts.pendidikan.some((o) => o.value === P);
+  const baseWhere: (SQL | undefined)[] = [
+    CPNS,
+    exact
+      ? sql`${formasi.pendidikan} @> array[${P}]::text[]`
+      : sql`array_to_string(${formasi.pendidikan}, ' ') ilike ${`%${escapeLike(P)}%`}`,
+  ];
+  if (p.umur && Number.isInteger(p.umur) && p.umur > 0 && p.umur < 100) {
+    baseWhere.push(or(sql`${formasi.usiaMin} is null`, lte(formasi.usiaMin, p.umur)));
+    baseWhere.push(or(sql`${formasi.usiaMax} is null`, gte(formasi.usiaMax, p.umur)));
+  }
+  if (p.jenis) baseWhere.push(eq(formasi.jenisFormasi, p.jenis));
+
+  const run = (extra?: SQL) =>
+    db
+      .select({ ...listCols, isButuhStr: formasi.isButuhStr })
+      .from(formasi)
+      .where(and(...baseWhere, extra))
+      .orderBy(desc(formasi.jumlah), sql`coalesce(${formasi.penghasilanMax}, ${formasi.penghasilanMin}) desc nulls last`, asc(formasi.id))
+      .limit(250);
+
+  const { exact: exactLoc, regional: regionalLoc } = expandLokasiTiers(p.penempatan);
+  if (exactLoc.length > 0) {
+    const locMatch = await run(or(...exactLoc.map((k) => sql`${formasi.lokasiFormasi} ilike ${`%${escapeLike(k)}%`}`)));
+    if (locMatch.length > 0) return locMatch;
+    if (regionalLoc.length > 0) {
+      const regMatch = await run(or(...regionalLoc.map((k) => sql`${formasi.lokasiFormasi} ilike ${`%${escapeLike(k)}%`}`)));
+      if (regMatch.length > 0) return regMatch;
+    }
+    return [];
+  }
+  return run();
 }
 
 export async function getFormasi(id: string) {

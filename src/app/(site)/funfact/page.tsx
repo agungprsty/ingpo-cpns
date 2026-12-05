@@ -117,6 +117,76 @@ const INSTANSI_INSIGHTS: Record<string, InstansiInsight> = {
     skUrl: "https://www.bssn.go.id/media/uploads/2026/11/PUM-Seleksi-Pengadaan-CPNS-BSSN-TA-2026_revisi-BKN.pdf",
     skLabel: "Unduh PDF SK BSSN",
   },
+  "Kementerian Kesehatan": {
+    tag: "Terlonggar & STR",
+    stat: "0,96x | 99,9% STR",
+    desc: "Paling longgar secara nasional saat ini dengan rasio di bawah 1 pelamar per kursi. Hampir seluruh formasi mewajibkan STR aktif dan 1.980 formasi menerima pelamar di atas 35 tahun.",
+    skUrl: "https://casn.kemkes.go.id/",
+    skLabel: "Buka portal CASN Kemenkes",
+  },
+  "Kementerian Imigrasi dan Pemasyarakatan": {
+    tag: "Kuota besar",
+    stat: "10.629 kursi",
+    desc: "Pembuka kursi terbesar ketiga setelah Kemenhut dan Kemenkes. Menarik 62.059 pelamar dengan rasio sedang 5,8x karena kuotanya tersebar di ratusan unit pelaksana teknis.",
+    skUrl: "https://sscasn.bkn.go.id/daftar-formasi/",
+    skLabel: "Cek pengumuman di SSCASN",
+  },
+  "Badan Pusat Statistik": {
+    tag: "Rasio longgar",
+    stat: "3,9x | 7.285 kursi",
+    desc: "Membuka 7.285 kursi hanya dalam 135 formasi dengan kisaran gaji Rp6,79–9,41 jt per bulan. Meski pelamar mencapai 28.378 orang, rasionya tetap tergolong longgar.",
+    skUrl: "https://casn.bps.go.id/",
+    skLabel: "Buka portal CASN BPS",
+  },
+  "Kementerian Agama": {
+    tag: "Gaji awal tinggi",
+    stat: "1,4x | Rp7,98 jt+",
+    desc: "Kisaran gaji awal mulai Rp7,98 jt per bulan dengan rasio persaingan baru 1,4x. Sebanyak 328 formasi dosen dan jabatan tertentu menerima pelamar di atas 35 tahun.",
+    skUrl: "https://casn.kemenag.go.id/",
+    skLabel: "Buka portal CASN Kemenag",
+  },
+  "Kementerian Pendidikan Dasar dan Menengah": {
+    tag: "Sebaran unit",
+    stat: "1.229 formasi",
+    desc: "Sebanyak 814 dari 1.229 formasi hanya membuka 1 kursi per satuan kerja, jadi periksa kesesuaian unit penempatan dan nama ijazah sebelum mengunci pilihan.",
+    skUrl: "https://casn.kemdikbud.go.id/",
+    skLabel: "Buka portal CASN Kemendikdasmen",
+  },
+  "Kementerian Pertanian": {
+    tag: "Persaingan ketat",
+    stat: "11,4x | 1.013 formasi",
+    desc: "Menarik 26.942 pelamar untuk 2.364 kursi dengan rasio ketat 11,4x. Lebih dari separuh formasi membuka 1 kursi per lokasi balai atau unit teknis.",
+    skUrl: "https://casn.pertanian.go.id/",
+    skLabel: "Buka portal CASN Kementan",
+  },
+  "Kementerian Keuangan": {
+    tag: "Gaji kompetitif",
+    stat: "Rp11,24 jt maks",
+    desc: "Menawarkan penghasilan hingga Rp11,24 jt per bulan dengan 1.915 kursi di 158 formasi. Rasio pelamar sementara berada di level sedang 6,0x.",
+    skUrl: "https://rekrutmen.kemenkeu.go.id/",
+    skLabel: "Buka portal Rekrutmen Kemenkeu",
+  },
+  "Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional": {
+    tag: "Persaingan sedang",
+    stat: "4,4x | 1.049 kursi",
+    desc: "Membuka 1.049 kursi di 173 formasi dengan kisaran penghasilan hingga Rp9,16 jt per bulan dan tingkat submit baru 22,1% dari 4.641 pelamar.",
+    skUrl: "https://sscasn.bkn.go.id/daftar-formasi/",
+    skLabel: "Cek pengumuman di SSCASN",
+  },
+  "Badan Intelijen Negara": {
+    tag: "Submit terendah",
+    stat: "7,8% submit",
+    desc: "Memiliki persentase submit paling rendah dari seluruh instansi, baru 154 dari 1.963 pelamar. Sebanyak 155 dari 202 formasi hanya menyediakan 1 kursi.",
+    skUrl: "https://sscasn.bkn.go.id/daftar-formasi/",
+    skLabel: "Cek pengumuman di SSCASN",
+  },
+  "Kementerian Luar Negeri": {
+    tag: "Formasi ringkas",
+    stat: "24 formasi",
+    desc: "Sebanyak 285 kursi terpusat hanya pada 24 formasi dengan penghasilan hingga Rp10,00 jt per bulan dan tingkat submit masih 18,1% dari 1.620 pelamar.",
+    skUrl: "https://e-cpns.kemlu.go.id/",
+    skLabel: "Buka portal CPNS Kemlu",
+  },
 };
 
 export default function FunFactPage() {
@@ -134,6 +204,11 @@ async function FunFactContent() {
   const topKetat = ketat[0];
   const topLonggar = longgar[0];
   const mostPelamar = [...comp.items].filter((i) => i.pelamar !== null).sort((a, b) => (b.pelamar ?? 0) - (a.pelamar ?? 0))[0];
+  const withSubmitPct = comp.items.filter((i): i is typeof i & { submitPct: number; pelamar: number; submit: number } => i.submitPct !== null && i.pelamar !== null && i.submit !== null);
+  const topSubmit = [...withSubmitPct].sort((a, b) => b.submitPct - a.submitPct)[0];
+  const lowSubmit = [...withSubmitPct].sort((a, b) => a.submitPct - b.submitPct)[0];
+  const tertinggiGmin = [...comp.items].filter((i): i is typeof i & { gmin: number } => i.gmin !== null).sort((a, b) => b.gmin - a.gmin)[0];
+  const totalKhusus = ff.khusus.cumlaude.kursi + ff.khusus.disabilitas.kursi + ff.khusus.papua.kursi;
 
   const generalFacts: FunFactItem[] = [
     ...(comp.totals.pelamar > 0
@@ -158,6 +233,95 @@ async function FunFactContent() {
           desc: `${mostPelamar.nama} punya pelamar terbanyak sebanyak ${formatNumber(mostPelamar.pelamar)} orang, namun rasionya hanya ${formatRatio(mostPelamar.ratio)} karena membuka ${formatNumber(mostPelamar.kursi)} kursi. Sebaliknya, ${topKetat.nama} hanya ${formatNumber(topKetat.pelamar)} pelamar tetapi rasionya ${formatRatio(topKetat.ratio)} untuk ${formatNumber(topKetat.kursi)} kursi.${topLonggar ? ` Paling longgar saat ini adalah ${topLonggar.nama} di ${formatRatio(topLonggar.ratio)}.` : ""}`,
           href: "/instansi?urut=ketat",
           cta: "Bandingkan 22 instansi",
+        }]
+      : []),
+    ...(ff.singleSeat > 0 && stats.formasi > 0
+      ? [{
+          id: "single-seat",
+          category: "umum" as const,
+          tag: "Pola formasi",
+          stat: formatPct1(ff.singleSeat, stats.formasi),
+          title: "Mayoritas formasi hanya membuka 1 kursi",
+          desc: `Sebanyak ${formatNumber(ff.singleSeat)} dari ${formatNumber(stats.formasi)} formasi hanya menyediakan 1 kursi per lokasi penempatan. Artinya hanya peringkat 1 yang lolos pada mayoritas formasi tersebut.`,
+          href: "/formasi",
+          cta: "Cari formasi berkuota besar",
+        }]
+      : []),
+    ...(ff.slta.kursi > 0 && stats.kursi > 0
+      ? [{
+          id: "kuota-slta",
+          category: "umum" as const,
+          tag: "Lulusan SMA",
+          stat: `${formatNumber(ff.slta.kursi)} kursi`,
+          title: `Lulusan SLTA sederajat kebagian ${formatPct1(ff.slta.kursi, stats.kursi)} total kursi`,
+          desc: `Tercatat ${formatNumber(ff.slta.formasi)} formasi menerima ijazah SLTA SEDERAJAT dengan total ${formatNumber(ff.slta.kursi)} kursi aktif di SSCASN.`,
+          href: formasiUrl({ pendidikan: "SLTA SEDERAJAT" }),
+          cta: "Lihat formasi SLTA sederajat",
+        }]
+      : []),
+    ...(ff.over35.kursi > 0
+      ? [{
+          id: "usia-di-atas-35",
+          category: "umum" as const,
+          tag: "Batas usia",
+          stat: `${formatNumber(ff.over35.kursi)} kursi`,
+          title: "Tidak semua CPNS dibatasi usia maksimal 35 tahun",
+          desc: `Ada ${formatNumber(ff.over35.formasi)} formasi dengan ${formatNumber(ff.over35.kursi)} kursi yang menerima pelamar di atas 35 tahun, terutama pada dokter spesialis, peneliti, dan dosen.`,
+          href: formasiUrl({ umur: "38" }),
+          cta: "Cek formasi usia di atas 35 tahun",
+        }]
+      : []),
+    ...(ff.mostJurusan && ff.mostJurusan.jurusanCount > 10
+      ? [{
+          id: "multi-jurusan",
+          category: "umum" as const,
+          tag: "Lintas jurusan",
+          stat: `${formatNumber(ff.mostJurusan.jurusanCount)} jurusan`,
+          title: "Satu formasi bisa menerima ratusan jurusan sekaligus",
+          desc: `Posisi ${ff.mostJurusan.namaJabatan} di ${ff.mostJurusan.instansi} terbuka bagi ${formatNumber(ff.mostJurusan.jurusanCount)} kualifikasi pendidikan berbeda dalam satu formasi.`,
+          href: `/formasi/${ff.mostJurusan.id}`,
+          cta: "Lihat daftar jurusannya",
+        }]
+      : []),
+    ...(topSubmit && lowSubmit && topSubmit.nama !== lowSubmit.nama
+      ? [{
+          id: "submit-gap",
+          category: "umum" as const,
+          tag: "Kecepatan submit",
+          stat: `${formatPct1(topSubmit.submit, topSubmit.pelamar)} vs ${formatPct1(lowSubmit.submit, lowSubmit.pelamar)}`,
+          title: "Kesenjangan pelamar yang sudah submit antar instansi sangat lebar",
+          desc: `${topSubmit.nama} mencatat tingkat submit tertinggi sebesar ${formatPct1(topSubmit.submit, topSubmit.pelamar)}, sedangkan ${lowSubmit.nama} baru ${formatPct1(lowSubmit.submit, lowSubmit.pelamar)}. Lonjakan submit masih sangat mungkin terjadi menjelang tutup pendaftaran.`,
+          href: "/instansi?urut=submit",
+          cta: "Urutkan berdasarkan submit",
+        }]
+      : []),
+    ...(totalKhusus > 0
+      ? [{
+          id: "jalur-khusus",
+          category: "umum" as const,
+          tag: "Jalur khusus",
+          stat: `${formatNumber(totalKhusus)} kursi`,
+          title: "Kuota khusus untuk Cumlaude, Disabilitas, dan Putra/Putri Papua",
+          desc: "Ketiga jalur khusus berikut memiliki ambang batas SKD tersendiri sesuai KepmenPANRB 674/2026:",
+          details: [
+            { label: "Putra/Putri Papua", note: `${formatNumber(ff.khusus.papua.kursi)} kursi di ${formatNumber(ff.khusus.papua.formasi)} formasi.` },
+            { label: "Penyandang Disabilitas", note: `${formatNumber(ff.khusus.disabilitas.kursi)} kursi di ${formatNumber(ff.khusus.disabilitas.formasi)} formasi.` },
+            { label: "Lulusan Terbaik atau Cumlaude", note: `${formatNumber(ff.khusus.cumlaude.kursi)} kursi di ${formatNumber(ff.khusus.cumlaude.formasi)} formasi.` },
+          ],
+          href: "/skd",
+          cta: "Cek ambang batas tiap jalur",
+        }]
+      : []),
+    ...(tertinggiGmin
+      ? [{
+          id: "gaji-bawah-tertinggi",
+          category: "umum" as const,
+          tag: "Penghasilan",
+          stat: `${formatGaji(tertinggiGmin.gmin, tertinggiGmin.gmax) ?? "-"}`,
+          title: `${tertinggiGmin.nama} punya batas bawah gaji tertinggi`,
+          desc: `Kisaran penghasilan terendah yang dicantumkan mulai ${formatGaji(tertinggiGmin.gmin, tertinggiGmin.gmin)} per bulan, melampaui batas atas mayoritas instansi lainnya di SSCASN.`,
+          href: formasiUrl({ instansi: tertinggiGmin.nama }),
+          cta: `Lihat formasi ${tertinggiGmin.nama}`,
         }]
       : []),
     {
@@ -253,7 +417,7 @@ async function FunFactContent() {
       category: "umum",
       tag: "SKB Full CAT",
       stat: "100% CAT BKN",
-      title: "Instansi dengan SKB Full CAT (tanpa tes tambahan non-CAT)",
+      title: "Instansi dengan SKB Full CAT tanpa tes tambahan non-CAT",
       desc: "Penilaian SKB murni dari skor komputer CAT BKN tanpa tes fisik, psikotes, atau wawancara tambahan:",
       details: [
         { label: "Kementerian Koperasi", note: "SKB seluruhnya berbasis CAT BKN." },
