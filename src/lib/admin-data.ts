@@ -1,12 +1,12 @@
 import { asc, desc, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { messages, scrapeRuns, subscribers } from "@/db/schema";
+import { messages, pelamarSnapshots, scrapeRuns, subscribers } from "@/db/schema";
 
 // Data dashboard admin: SELALU segar (tanpa "use cache"), dibaca saat request.
 const CPNS = sql`is_active and jenis_pengadaan = 'CPNS'`;
 
 export async function getDashboard() {
-  const [runs, pengadaan, fresh, perDay, perIns, quality, nonaktif, dbSize, unread] = await Promise.all([
+  const [runs, pengadaan, fresh, perDay, perIns, quality, nonaktif, dbSize, unread, pelamarHist] = await Promise.all([
     db.select().from(scrapeRuns).orderBy(desc(scrapeRuns.id)).limit(15),
     db.execute<{ pengadaan: string; formasi: number; kursi: number }>(
       sql`select jenis_pengadaan as pengadaan, count(*)::int as formasi, sum(jumlah)::int as kursi from formasi where is_active group by 1 order by 1`),
@@ -33,6 +33,9 @@ export async function getDashboard() {
     db.execute<{ n: number }>(sql`select count(*)::int as n from formasi where not is_active and jenis_pengadaan = 'CPNS'`),
     db.execute<{ size: string }>(sql`select pg_size_pretty(pg_database_size(current_database())) as size`),
     unreadCount(),
+    db.execute<{ as_of: Date; as_of_label: string; instansi: number; pelamar: number; submit: number }>(
+      sql`select as_of, max(as_of_label) as as_of_label, count(*)::int as instansi, sum(pelamar)::int as pelamar, sum(submit)::int as submit
+          from ${pelamarSnapshots} group by 1 order by 1 desc limit 10`),
   ]);
   const lastOk = runs.find((r) => r.status === "ok") ?? null;
   const now = Date.now();
@@ -57,6 +60,7 @@ export async function getDashboard() {
     nonaktif: nonaktif[0].n,
     dbSize: dbSize[0].size,
     unread,
+    pelamarHist: [...pelamarHist],
   };
 }
 export type Dashboard = Awaited<ReturnType<typeof getDashboard>>;

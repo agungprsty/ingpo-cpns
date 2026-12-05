@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { loginAction, scrapeNowAction, type FormState } from "@/app/admin/actions";
+import { loginAction, savePelamarAction, scrapeNowAction, type FormState } from "@/app/admin/actions";
 
 export function LoginForm({ configured }: { configured: boolean }) {
   const [state, action, pending] = useActionState<FormState, FormData>(loginAction, {});
@@ -29,6 +29,40 @@ export function ScrapeNow() {
       <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "Menjalankan scrape…" : "Jalankan scrape sekarang"}</button>
       <p className={`form-status ${state.error ? "error" : state.message ? "ok" : pending ? "info" : ""}`} role="status" aria-live="polite">
         {pending ? "Mengambil data dari SSCASN, bisa sampai 2 menit." : state.error ?? state.message}
+      </p>
+    </form>
+  );
+}
+
+export function PelamarUpdateForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(savePelamarAction, {});
+  return (
+    <form action={action} className="pelamar-form">
+      <div className="pelamar-form-row">
+        <div>
+          <label className="lbl" htmlFor="p-label">Keterangan waktu data BKN</label>
+          <input className="input" id="p-label" name="asOfLabel" type="text" placeholder="8 Des 2026 pukul 11.00 WIB" required />
+        </div>
+        <div>
+          <label className="lbl" htmlFor="p-asof">Tanggal dan jam snapshot WIB</label>
+          <input className="input" id="p-asof" name="asOf" type="datetime-local" />
+        </div>
+      </div>
+      <div>
+        <label className="lbl" htmlFor="p-rows">Tempel tabel instansi, pelamar, dan submit</label>
+        <textarea
+          className="input pelamar-textarea"
+          id="p-rows"
+          name="rows"
+          placeholder={"Kementerian Kehutanan\t97788\t36262\nKementerian Hukum\t67288\t28817"}
+          required
+        />
+      </div>
+      <div className="cta-row">
+        <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "Menyimpan…" : "Simpan data pelamar BKN"}</button>
+      </div>
+      <p className={`form-status ${state.error ? "error" : state.message ? "ok" : ""}`} role="status" aria-live="polite">
+        {state.error ?? state.message}
       </p>
     </form>
   );

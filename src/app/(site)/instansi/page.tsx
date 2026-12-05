@@ -1,58 +1,193 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { getInstansiSummaries, getStats } from "@/lib/data";
-import { formatGaji, formatNumber, pct } from "@/lib/format";
+import { InstansiSortSelect } from "@/components/search-forms";
+import { getInstansiCompetition } from "@/lib/data";
+import { formatGaji, formatNumber } from "@/lib/format";
+import { filterSortInstansi, formatPct1, formatRatio, parseInstansiSort, type InstansiSort } from "@/lib/pelamar";
+import { pageMeta } from "@/lib/seo";
 import { formasiUrl } from "@/lib/url";
 
 export const metadata: Metadata = pageMeta({
-  title: "Instansi yang membuka formasi CPNS 2026",
-  description: "Daftar instansi yang membuka formasi CPNS 2026, urut dari kursi terbanyak, lengkap dengan jumlah formasi dan gaji. Data dari SSCASN.",
+  title: "Instansi dan persaingan CPNS 2026",
+  description: "Bandingkan 22 instansi CPNS 2026 berdasarkan kuota kursi, jumlah pelamar, jumlah submit, rasio persaingan, dan kisaran gaji. Data SSCASN dan rilis resmi BKN.",
   path: "/instansi",
 });
 
-export default function Page() {
+function instansiUrl(p: { urut?: InstansiSort; q?: string }) {
+  const sp = new URLSearchParams();
+  if (p.urut && p.urut !== "kursi") sp.set("urut", p.urut);
+  if (p.q?.trim()) sp.set("q", p.q.trim());
+  const qs = sp.toString();
+  return qs ? `/instansi?${qs}` : "/instansi";
+}
+
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || "";
+
+export default function Page({ searchParams }: PageProps<"/instansi">) {
   return (
-    <Suspense fallback={<section className="page-head"><div className="wrap"><h1>Instansi yang membuka formasi CPNS</h1></div></section>}>
-      <Content />
+    <Suspense fallback={<section className="page-head"><div className="wrap"><h1>Instansi dan persaingan CPNS 2026</h1><p className="lede-sm">Memuat daftar instansi dan data pelamar…</p></div></section>}>
+      {searchParams.then((sp) => <Content urut={parseInstansiSort(first(sp.urut))} q={first(sp.q).slice(0, 80)} />)}
     </Suspense>
   );
 }
 
-async function Content() {
+async function Content({ urut, q }: { urut: InstansiSort; q: string }) {
   await connection();
-  const [list, stats] = await Promise.all([getInstansiSummaries(), getStats()]);
+  const comp = await getInstansiCompetition();
+  const list = filterSortInstansi(comp.items, urut, q);
+  const hasPelamar = comp.totals.pelamar > 0;
+  const maxRatio = Math.max(...comp.items.map((x) => x.ratio ?? 0), 1);
+
   return (
     <>
-      <section className="page-head">
+      <section className="page-head ins-head">
         <div className="wrap">
-          <h1>Instansi yang membuka formasi CPNS</h1>
-          <p className="lede-sm">{list.length} instansi sudah mengunggah {formatNumber(stats.kursi)} kursi CPNS. Urut dari kursi terbanyak, ketuk instansi untuk melihat formasinya.</p>
+          <h1>Instansi dan persaingan CPNS 2026</h1>
+          <p className="lede-sm">
+            {comp.items.length} instansi membuka {formatNumber(comp.totals.kursi)} kursi CPNS. Bandingkan kuota, pelamar, dan rasio persaingan sebelum memilih.
+          </p>
+          {hasPelamar && (
+            <>
+              <dl className="ins-kpis" aria-label="Ringkasan nasional pelamar CPNS">
+                <div>
+                  <dt>Kursi dibuka</dt>
+                  <dd className="num">{formatNumber(comp.totals.kursi)}</dd>
+                </div>
+                <div>
+                  <dt>Pelamar</dt>
+                  <dd className="num">{formatNumber(comp.totals.pelamar)}</dd>
+                </div>
+                <div>
+                  <dt>Submit, {formatPct1(comp.totals.submit, comp.totals.pelamar)}</dt>
+                  <dd className="num">{formatNumber(comp.totals.submit)}</dd>
+                </div>
+                <div>
+                  <dt>Rata-rata rasio</dt>
+                  <dd className="num">{formatRatio(comp.totals.ratio)}</dd>
+                </div>
+              </dl>
+              <p className="source ins-source">Data pelamar BKN hingga {comp.asOfLabel}.</p>
+            </>
+          )}
         </div>
       </section>
-      <section className="rank-sec section" aria-label="Peringkat instansi">
+
+      <section className="rank-sec section" aria-label="Daftar dan persaingan instansi">
         <div className="wrap">
-          {/* label kolom untuk mata; pembaca layar mendapat satuan di tiap sel lewat .u */}
-          <div className="rank-head" aria-hidden="true"><span>#</span><span>Instansi</span><span>Kursi</span><span>Bagian dari total</span><span>Formasi</span><span>Gaji per bulan</span></div>
-          <ol className="rank-list">
-            {list.map((s) => {
-              const gaji = formatGaji(s.gmin, s.gmax);
-              return (
-                <li key={s.nama}>
-                  <Link href={formasiUrl({ instansi: s.nama })}>
-                    <span className="rk num">{s.rank}</span>
-                    <span className="rk-name">{s.nama}{s.baru && <span className="new-tag">Baru</span>}</span>
-                    <span className="rk-kursi"><b className="num">{formatNumber(s.kursi)}</b><span className="u"> kursi</span></span>
-                    <span className="rk-pct num">{pct(s.kursi, stats.kursi)}<span className="u"> dari total</span></span>
-                    <span className="rk-form">{formatNumber(s.formasi)}<span className="u"> formasi</span></span>
-                    <span className="rk-gaji"><span className="u">Gaji </span>{gaji ?? "Tidak dicantumkan"}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
+          <div className="ins-controls">
+            <form className="ins-search" method="get" action="/instansi" role="search">
+              {urut !== "kursi" && <input type="hidden" name="urut" value={urut} />}
+              <label className="vh" htmlFor="ins-q">Cari nama instansi</label>
+              <input
+                className="input"
+                id="ins-q"
+                name="q"
+                type="search"
+                defaultValue={q}
+                placeholder="Cari nama instansi"
+              />
+              <button className="btn btn-secondary" type="submit">Cari</button>
+              {q && <Link className="btn btn-ghost" href={instansiUrl({ urut })}>Reset</Link>}
+            </form>
+            <InstansiSortSelect urut={urut} q={q} />
+          </div>
+
+          {list.length === 0 ? (
+            <div className="state">
+              <h2>Instansi tidak ditemukan</h2>
+              <p>Tidak ada instansi CPNS yang cocok dengan kata kunci {q}. Coba kata lebih singkat atau tampilkan seluruh instansi.</p>
+              <Link className="btn btn-secondary" href="/instansi">Tampilkan semua instansi</Link>
+            </div>
+          ) : (
+            <>
+              <div className="rank-head" aria-hidden="true">
+                <span>#</span>
+                <span>Instansi</span>
+                <span>Rasio</span>
+                <span>Pelamar</span>
+                <span>Submit</span>
+                <span>Kursi</span>
+                <span>Gaji per bulan</span>
+              </div>
+              <ol className="rank-list">
+                {list.map((s) => {
+                  const gaji = formatGaji(s.gmin, s.gmax);
+                  // Skala logaritmik agar rentang 0,96x hingga 81,7x tetap terbaca proporsional di ponsel.
+                  const barPct = s.ratio !== null ? Math.max(10, Math.round((Math.log1p(s.ratio) / Math.log1p(maxRatio)) * 100)) : 0;
+                  const barTone = s.level?.key === "sangat-ketat" ? "is-hot" : s.level?.key === "longgar" ? "is-cool" : "is-mid";
+                  return (
+                    <li key={s.nama}>
+                      <Link href={formasiUrl({ instansi: s.nama })}>
+                        <span className="rk-eyebrow">
+                          <span className="rk num">{s.rank}</span>
+                          {s.level ? (
+                            <span className={`rk-lvl lvl-${s.level.key}`}>{s.level.label}</span>
+                          ) : (
+                            <span className="rk-lvl muted">Belum dirilis BKN</span>
+                          )}
+                        </span>
+
+                        <span className="rk-main">
+                          <span className="rk-name">
+                            <span>{s.nama}{s.baru && <span className="new-tag">Baru</span>}</span>
+                            <span className="rk-form-desk">{formatNumber(s.formasi)} formasi</span>
+                          </span>
+                          <span className="rk-ratio">
+                            {s.ratio !== null && s.level ? (
+                              <>
+                                <b className={`num lvl-${s.level.key}`}>{formatRatio(s.ratio)}</b>
+                                <span className={`rk-lvl-desk lvl-${s.level.key}`}>{s.level.label}</span>
+                              </>
+                            ) : (
+                              <span className="muted">Belum dirilis</span>
+                            )}
+                          </span>
+                        </span>
+
+                        {s.ratio !== null && (
+                          <span className="rk-bar" aria-hidden="true">
+                            <i className={barTone} style={{ ["--w" as string]: `${barPct}%` }} />
+                          </span>
+                        )}
+
+                        <span className="rk-metrics">
+                          <span className="rk-kursi">
+                            <b className="num">{formatNumber(s.kursi)}</b>
+                            <span className="rk-lbl">Kursi</span>
+                          </span>
+                          <span className="rk-pelamar">
+                            <span className="rk-val num">{s.pelamar !== null ? formatNumber(s.pelamar) : "Belum ada"}</span>
+                            <span className="rk-lbl">Pelamar</span>
+                          </span>
+                          <span className="rk-submit">
+                            <span className="rk-val num">{s.submit !== null ? formatNumber(s.submit) : "Belum ada"}</span>
+                            <span className="rk-lbl">
+                              {s.submit !== null && s.pelamar !== null ? `Submit, ${formatPct1(s.submit, s.pelamar)}` : "Submit"}
+                            </span>
+                            {s.submit !== null && s.pelamar !== null && (
+                              <span className="rk-pct-desk">{formatPct1(s.submit, s.pelamar)}</span>
+                            )}
+                          </span>
+                        </span>
+
+                        <span className="rk-foot">
+                          <span className="rk-form-mob">{formatNumber(s.formasi)} formasi</span>
+                          <span className="rk-gaji">{gaji ?? "Gaji tidak dicantumkan"}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+              {hasPelamar && (
+                <p className="source ins-footnote">
+                  Keterangan: pelamar adalah akun yang sudah memilih formasi, sedangkan submit adalah pelamar yang sudah menyelesaikan pendaftaran. Sumber data BKN hingga {comp.asOfLabel} dan formasi aktif SSCASN.
+                </p>
+              )}
+            </>
+          )}
         </div>
       </section>
     </>

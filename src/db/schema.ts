@@ -10,6 +10,7 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -109,4 +110,19 @@ export const events = pgTable(
     jurusan: text(), // filter jurusan di pencarian
   },
   (t) => [index().on(t.ts), index().on(t.type, t.ts)],
+);
+
+/** Snapshot jumlah pelamar & submit per instansi dari rilis resmi BKN. */
+export const pelamarSnapshots = pgTable(
+  "pelamar_snapshots",
+  {
+    id: serial().primaryKey(),
+    asOf: timestamp({ withTimezone: true }).notNull(),
+    asOfLabel: text().notNull(),
+    instansi: text().notNull(),
+    pelamar: integer().notNull(),
+    submit: integer().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.asOf), uniqueIndex().on(t.asOf, t.instansi)],
 );

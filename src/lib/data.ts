@@ -1,7 +1,8 @@
 import { and, asc, desc, eq, gte, ilike, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
-import { formasi, scrapeRuns } from "@/db/schema";
+import { formasi, pelamarSnapshots, scrapeRuns } from "@/db/schema";
+import { mergeInstansiWithPelamar, type PelamarSnapshot } from "@/lib/pelamar";
 import { plainText } from "@/scraper/normalize";
 
 // Semua query: hanya formasi CPNS yang aktif. Di-cache per proses dan di-invalidate lewat
@@ -167,6 +168,37 @@ export async function getDokumenFrequency() {
   const merged = new Map<string, number>();
   for (const r of rows) merged.set(plainText(r.nama), (merged.get(plainText(r.nama)) ?? 0) + r.formasi);
   return [...merged].map(([nama, n]) => ({ nama, formasi: n })).sort((a, b) => b.formasi - a.formasi);
+}
+
+export async function getLatestPelamar(): Promise<PelamarSnapshot | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("pelamar");
+  const [latest] = await db
+    .select({ asOf: pelamarSnapshots.asOf, asOfLabel: pelamarSnapshots.asOfLabel })
+    .from(pelamarSnapshots)
+    .orderBy(desc(pelamarSnapshots.asOf))
+    .limit(1);
+  if (!latest) return null;
+  const rows = await db
+    .select({ instansi: pelamarSnapshots.instansi, pelamar: pelamarSnapshots.pelamar, submit: pelamarSnapshots.submit })
+    .from(pelamarSnapshots)
+    .where(eq(pelamarSnapshots.asOf, latest.asOf))
+    .orderBy(desc(pelamarSnapshots.submit));
+  return { asOf: latest.asOf, asOfLabel: latest.asOfLabel, rows };
+}
+
+export async function getInstansiCompetition() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("formasi", "pelamar");
+  const [list, snap] = await Promise.all([getInstansiSummaries(), getLatestPelamar()]);
+  const merged = mergeInstansiWithPelamar(list, snap?.rows ?? []);
+  return {
+    ...merged,
+    asOf: snap?.asOf ?? null,
+    asOfLabel: snap?.asOfLabel ?? null,
+  };
 }
 
 export async function getSitemapEntries() {

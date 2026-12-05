@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ScrapeNow } from "@/components/admin";
+import { PelamarUpdateForm, ScrapeNow } from "@/components/admin";
 import { AdminHead, BarChart, dayLabel } from "@/components/admin-ui";
 import { getDashboard } from "@/lib/admin-data";
 import { requireAdmin } from "@/lib/auth";
@@ -49,6 +49,16 @@ async function Content() {
         </dl>
         <BarChart title="Formasi CPNS baru per hari, 14 hari terakhir" unit="formasi baru" every={2}
           data={d.perDay.map((x) => ({ key: x.hari, label: dayLabel(x.hari), short: dayLabel(x.hari).split(" ")[0], value: x.formasi }))} />
+      </section>
+
+      <section className="admin-sec" aria-labelledby="pelamar-title">
+        <h2 className="h" id="pelamar-title">Data pelamar BKN</h2>
+        <p className="h-sub">
+          {d.pelamarHist[0]
+            ? `Snapshot aktif: ${d.pelamarHist[0].as_of_label}, ${formatNumber(d.pelamarHist[0].pelamar)} pelamar, ${formatNumber(d.pelamarHist[0].submit)} submit di ${d.pelamarHist[0].instansi} instansi.`
+            : "Belum ada snapshot data pelamar BKN tersimpan."}
+        </p>
+        <PelamarUpdateForm />
       </section>
 
       <section className="admin-sec" aria-labelledby="runs-title">

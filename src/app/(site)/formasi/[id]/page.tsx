@@ -7,8 +7,9 @@ import { BackToResults, FitCheck } from "@/components/detail-client";
 import { FormasiRow } from "@/components/formasi-row";
 import { ShareButton } from "@/components/share-button";
 import { jenisLabel, PHASES, ruleText } from "@/lib/cpns";
-import { getFormasi, getOptions, getSimilar, type FormasiDetail } from "@/lib/data";
+import { getFormasi, getInstansiCompetition, getOptions, getSimilar, type FormasiDetail } from "@/lib/data";
 import { formatGaji, formatNumber, formatUsia, sameText, SITE_URL, SSCASN_URL } from "@/lib/format";
+import { formatPct1, formatRatio } from "@/lib/pelamar";
 import { ldJson, pageMeta } from "@/lib/seo";
 import { formasiUrl } from "@/lib/url";
 
@@ -42,7 +43,8 @@ async function Detail({ id }: { id: string }) {
   await connection();
   const f = await getFormasi(id);
   if (!f) notFound();
-  const [similar, opts] = await Promise.all([getSimilar(f.id, f.namaJabatan, f.instansi), getOptions()]);
+  const [similar, opts, comp] = await Promise.all([getSimilar(f.id, f.namaJabatan, f.instansi), getOptions(), getInstansiCompetition()]);
+  const ins = comp.items.find((x) => x.nama === f.instansi);
   const gaji = formatGaji(f.penghasilanMin, f.penghasilanMax);
   const usia = formatUsia(f.usiaMin, f.usiaMax);
   return (
@@ -106,6 +108,21 @@ async function Detail({ id }: { id: string }) {
               <div className="rule-box"><span className="muted">Jenis formasi: {jenisLabel(f.jenisFormasi)}</span><b>Minimal {ruleText(f.jenisFormasi)}</b></div>
               <Link className="text-link" href={`/skd?jenis=${encodeURIComponent(f.jenisFormasi)}`}>Hitung nilai tryout-mu</Link>
             </div>
+            {ins && ins.pelamar !== null && ins.submit !== null && ins.ratio !== null && ins.level && (
+              <div className="block">
+                <h2>Persaingan tingkat instansi</h2>
+                <dl className="ins-mini">
+                  <div><dt>Pelamar instansi</dt><dd className="num">{formatNumber(ins.pelamar)}</dd></div>
+                  <div><dt>Sudah submit</dt><dd className="num">{formatNumber(ins.submit)}</dd></div>
+                  <div><dt>Total kursi instansi</dt><dd className="num">{formatNumber(ins.kursi)}</dd></div>
+                  <div><dt>Rasio instansi</dt><dd className={`num lvl-${ins.level.key}`}>{formatRatio(ins.ratio)}</dd></div>
+                </dl>
+                <p className="note">
+                  Keketatan tingkat instansi tergolong {ins.level.label.toLowerCase()} dengan {formatPct1(ins.submit, ins.pelamar)} pelamar sudah submit berdasarkan data BKN hingga {comp.asOfLabel}. Angka ini merupakan total seluruh formasi di {f.instansi}, bukan pelamar khusus jabatan ini.
+                </p>
+                <Link className="text-link" href="/instansi?urut=ketat">Bandingkan persaingan semua instansi</Link>
+              </div>
+            )}
             {similar.length > 0 && <div className="block"><h2>Formasi serupa</h2><ol className="rows">{similar.map((r, i) => <FormasiRow key={r.id} r={r} i={i} />)}</ol></div>}
           </div>
           <aside className="detail-aside" aria-labelledby="check-title">

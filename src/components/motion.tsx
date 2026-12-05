@@ -3,19 +3,22 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-// Muncul-saat-digulir + angka menghitung naik. Hanya elemen yang berada DI BAWAH layar saat
-// halaman dimuat yang disembunyikan (.pending), jadi konten tidak pernah hilang bila JS lambat,
-// gagal, atau konten datang belakangan lewat streaming. Mati jika pengguna memilih kurangi gerak.
+// Muncul-saat-digulir + angka menghitung naik.
+// Pakai WeakSet (tanpa menulis atribut data-rv/data-counted ke DOM) dan tunda scan sesudah hidrasi
+// agar tidak pernah bentrok dengan streaming <Suspense> React 19.
 export function Motion() {
   const path = usePathname();
   useEffect(() => {
     if (!document.documentElement.classList.contains("motion") || !("IntersectionObserver" in window)) return;
     const fmt = new Intl.NumberFormat("id-ID");
+    const seen = new WeakSet<Element>();
+    const counted = new WeakSet<Element>();
+
     const countUp = (el: HTMLElement) => {
-      if (el.dataset.counted) return;
+      if (counted.has(el)) return;
       const target = Number(el.dataset.count);
       if (!target) return;
-      el.dataset.counted = "1";
+      counted.add(el);
       const t0 = performance.now();
       const step = (t: number) => {
         const p = Math.min(1, (t - t0) / 1100);
@@ -24,6 +27,7 @@ export function Motion() {
       };
       requestAnimationFrame(step);
     };
+
     const io = new IntersectionObserver((entries) => {
       for (const en of entries) {
         if (!en.isIntersecting) continue;
@@ -33,21 +37,33 @@ export function Motion() {
         io.unobserve(en.target);
       }
     }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+
     const scan = () => {
-      document.querySelectorAll<HTMLElement>(".reveal:not([data-rv]), .road:not([data-rv])").forEach((el) => {
-        el.dataset.rv = "";
+      document.querySelectorAll<HTMLElement>(".reveal, .road").forEach((el) => {
+        if (seen.has(el)) return;
+        seen.add(el);
         if (el.getBoundingClientRect().top > innerHeight) {
           el.classList.add("pending");
           io.observe(el);
         }
       });
     };
-    scan();
-    const mo = new MutationObserver(scan);
+
+    let timer: number | undefined;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(scan, 180);
+    };
+
+    schedule();
+    const mo = new MutationObserver(schedule);
     mo.observe(document.body, { childList: true, subtree: true });
+
     return () => {
-      io.disconnect(); mo.disconnect();
-      document.querySelectorAll(".pending:not(.in)").forEach((el) => el.classList.add("in")); // jangan ada yang tertinggal tersembunyi
+      window.clearTimeout(timer);
+      io.disconnect();
+      mo.disconnect();
+      document.querySelectorAll(".pending:not(.in)").forEach((el) => el.classList.add("in"));
     };
   }, [path]);
   return null;

@@ -119,3 +119,31 @@ export function SortSelect({ q }: { q: Query }) {
     </div>
   );
 }
+
+export function InstansiSortSelect({ urut, q }: { urut: string; q: string }) {
+  const router = useRouter();
+  return (
+    <div className="ins-sort">
+      <label className="lbl" htmlFor="ins-urut">Urutkan</label>
+      <select
+        className="input"
+        id="ins-urut"
+        key={`${urut}|${q}`}
+        defaultValue={urut}
+        onChange={(e) => {
+          const sp = new URLSearchParams();
+          if (e.target.value !== "kursi") sp.set("urut", e.target.value);
+          if (q) sp.set("q", q);
+          const qs = sp.toString();
+          router.push(qs ? `/instansi?${qs}` : "/instansi", { scroll: false });
+        }}
+      >
+        <option value="kursi">Kursi terbanyak</option>
+        <option value="ketat">Persaingan terketat</option>
+        <option value="longgar">Persaingan terlonggar</option>
+        <option value="pelamar">Pelamar terbanyak</option>
+        <option value="submit">Submit terbanyak</option>
+      </select>
+    </div>
+  );
+}

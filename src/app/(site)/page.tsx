@@ -1,14 +1,15 @@
-import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { CompeteBoard } from "@/components/compete-board";
 import { MiniRoad } from "@/components/roadmap";
 import { HomeSearch } from "@/components/search-forms";
 import { ShareButton } from "@/components/share-button";
 import type { Metadata } from "next";
 import { days, PHASES, regStatus, scheduleSummary, SKD_UMUM, tgl, todayWIB } from "@/lib/cpns";
-import { getOptions, getStats } from "@/lib/data";
+import { getInstansiCompetition, getOptions, getStats } from "@/lib/data";
 import { formatNumber, formatSnapshot, SITE_URL } from "@/lib/format";
+import { formatPct1, formatRatio, topPersaingan } from "@/lib/pelamar";
 import { HOME_DESC, HOME_TITLE, ldJson, pageMeta, SITE_NAME } from "@/lib/seo";
 import { formasiUrl } from "@/lib/url";
 
@@ -22,70 +23,19 @@ function faqs(stats: { formasi: number; kursi: number; instansi: number }): Faq[
   const tahap = new Intl.ListFormat("id", { type: "conjunction" }).format(PHASES.map((ph) => `${ph.name} ${ph.date}`));
   return [
     { q: "Kapan pendaftaran CPNS 2026 dibuka dan ditutup?", a: `Pendaftaran CPNS 2026 dibuka di SSCASN mulai ${tgl(d.start)}. Paling cepat ditutup ${tgl(d.end)} dan bisa diperpanjang sampai ${tgl(d.endMax ?? d.end)}, jadi pantau pengumuman resmi di SSCASN.`, link: ["/jadwal", "Lihat jadwal lengkap"] },
-    { q: "Berapa formasi CPNS 2026 yang sudah dibuka?", a: `Saat ini ${formatNumber(stats.formasi)} formasi dengan ${formatNumber(stats.kursi)} kursi dari ${stats.instansi} instansi sudah tampil di SSCASN. Jumlahnya masih bisa bertambah karena instansi mengunggah formasi selama masa pendaftaran.`, link: ["/instansi", "Lihat instansi yang membuka formasi"] },
+    { q: "Berapa formasi CPNS 2026 yang sudah dibuka?", a: `Saat ini ${formatNumber(stats.formasi)} formasi dengan ${formatNumber(stats.kursi)} kursi dari ${stats.instansi} instansi sudah tampil di SSCASN. Data formasi diperbarui berkala dari SSCASN.`, link: ["/instansi", "Lihat daftar instansi"] },
+    { q: "Apa bedanya jumlah pelamar dan submit pada data BKN?", a: "Pelamar adalah akun yang sudah memilih formasi di SSCASN, sedangkan submit adalah pelamar yang sudah menyelesaikan unggah berkas dan mengakhiri pendaftaran. Rasio persaingan di situs ini membandingkan jumlah pelamar dengan kursi aktif tiap instansi.", link: ["/instansi?urut=ketat", "Lihat persaingan semua instansi"] },
     { q: "Bagaimana cara mencari formasi CPNS yang sesuai jurusan?", a: "Ketik jurusan persis seperti tertulis di ijazah pada kotak pencarian di atas. Hasilnya bisa disaring lagi dengan umur, instansi, dan jenis formasi. Tiap formasi menampilkan jurusan yang diterima, batas usia, dan gaji.", link: ["/formasi", "Cari formasi"] },
     { q: "Apa saja tahapan seleksi CPNS 2026?", a: `Tahapannya berurutan: ${tahap}.`, link: ["/jadwal", "Lihat persiapan tiap tahap"] },
     { q: "Berapa nilai ambang batas SKD CPNS 2026?", a: `Untuk formasi umum, peserta wajib mencapai TWK ${SKD_UMUM.twk}, TIU ${SKD_UMUM.tiu}, dan TKP ${SKD_UMUM.tkp} sekaligus. Formasi lulusan terbaik, penyandang disabilitas, dan putra/putri Papua memakai ambang batas total yang berbeda.`, link: ["/skd", "Hitung nilai tryout-mu"] },
     { q: "Apakah pendaftaran CPNS 2026 berbayar?", a: "Tidak. Pendaftaran CPNS gratis dan hanya melalui situs resmi sscasn.bkn.go.id. Waspadai pihak yang meminta bayaran atau menjanjikan kelulusan." },
-    { q: "Apakah antiCPNS situs resmi BKN?", a: "Bukan. antiCPNS adalah alat bantu gratis yang merangkum data publik SSCASN. Selalu cocokkan informasi di sini dengan SSCASN dan pengumuman resmi instansi sebelum mendaftar.", link: ["/tentang", "Tentang sumber data"] },
+    { q: "Apakah antiCPNS situs resmi BKN?", a: "Bukan. antiCPNS adalah alat bantu gratis yang merangkum data publik SSCASN dan rilis resmi BKN. Selalu cocokkan informasi di sini dengan SSCASN dan pengumuman resmi instansi sebelum mendaftar.", link: ["/tentang", "Tentang sumber data"] },
   ];
 }
 
-const FEATURES = [
-  {
-    title: "Saring per jurusan",
-    desc: "Cocokkan ijazah, batas usia, dan jenis formasi dalam hitungan detik.",
-    href: "/formasi",
-    cta: "Cari formasi",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" />
-      </svg>
-    ),
-  },
-  {
-    title: "Bandingkan instansi",
-    desc: "Lihat sebaran kursi kementerian, lembaga, dan pemerintah daerah.",
-    href: "/instansi",
-    cta: "Lihat instansi",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M3 21h18" />
-        <path d="M5 21V7l7-4 7 4v14" />
-        <path d="M9 21v-6h6v6" />
-      </svg>
-    ),
-  },
-  {
-    title: "Simulasi skor SKD",
-    desc: "Uji nilai tryout TWK, TIU, dan TKP terhadap ambang batas resmi.",
-    href: "/skd",
-    cta: "Hitung nilai",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M3 3v18h18" />
-        <path d="m7 14 4-4 4 3 5-6" />
-      </svg>
-    ),
-  },
-  {
-    title: "Pantau lini masa",
-    desc: "Ikuti jadwal pendaftaran, seleksi kompetensi, hingga pemberkasan.",
-    href: "/jadwal",
-    cta: "Cek jadwal",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="3" y="4" width="18" height="18" rx="2" />
-        <path d="M16 2v4M8 2v4M3 10h18" />
-      </svg>
-    ),
-  },
-];
-
 export default function Home() {
   return (
-    <Suspense fallback={<section className="hero hero-enhanced hero-fallback"><div className="wrap"><h1>Cari formasi CPNS 2026 sesuai jurusanmu</h1></div></section>}>
+    <Suspense fallback={<section className="hero hero-fallback"><div className="wrap"><h1>Cari formasi CPNS 2026 sesuai jurusanmu</h1></div></section>}>
       <HomeContent />
     </Suspense>
   );
@@ -94,7 +44,7 @@ export default function Home() {
 async function HomeContent() {
   await connection(); // data DB & tanggal hari ini dibaca saat request, bukan saat build
   const today = todayWIB();
-  const [stats, opts] = await Promise.all([getStats(), getOptions()]);
+  const [stats, opts, comp] = await Promise.all([getStats(), getOptions(), getInstansiCompetition()]);
   const pendOpts = opts.pendidikan.map((o) => ({ value: o.value, label: o.value, meta: `${formatNumber(o.kursi)} kursi` }));
   const daftar = PHASES[0];
   const faq = faqs(stats);
@@ -120,20 +70,22 @@ async function HomeContent() {
       },
     ],
   };
-  const topInstansi = opts.instansi.slice(0, 5);
+
+  const { ketat, longgar } = topPersaingan(comp.items, 5);
+  const topInstansi = comp.items.slice(0, 5);
   const regOpen = today >= daftar.start && today <= daftar.end;
+  const hasPelamar = comp.totals.pelamar > 0;
+
   return (
     <>
-      <section className="hero hero-enhanced" aria-labelledby="hero-title">
+      <section className="hero" aria-labelledby="hero-title">
         <div className="wrap">
-          <p className="status reveal">
-            {regStatus(today)}
-          </p>
+          <p className="status reveal">{regStatus(today)}</p>
           <h1 id="hero-title" className="reveal" style={{ ["--i" as string]: 1 }}>Cari formasi CPNS 2026 sesuai jurusanmu</h1>
           <div className="figure reveal" style={{ ["--i" as string]: 2 }}>
             <span className="big num" data-count={stats.kursi}>{formatNumber(stats.kursi)}</span>
-            <span className="unit">kursi CPNS sementara di SSCASN dari target 154.052 kursi di 24 instansi</span>
-            {stats.updatedAt && <span className="unit-meta">Data terakhir diperbarui {formatSnapshot(stats.updatedAt)}</span>}
+            <span className="unit">kursi CPNS dari {stats.instansi} instansi di SSCASN</span>
+            {stats.updatedAt && <span className="unit-meta">Data formasi diperbarui {formatSnapshot(stats.updatedAt)}</span>}
           </div>
           <HomeSearch pendidikan={pendOpts} />
           <div className="quick reveal" style={{ ["--i" as string]: 4 }}>
@@ -145,59 +97,66 @@ async function HomeContent() {
             </ul>
           </div>
 
-          <div className="hero-showcase reveal" style={{ ["--i" as string]: 5 }}>
-            <div className="hero-art-wrap">
-              <Image
-                src="/images/hero-cpns.jpg"
-                alt="Ilustrasi persiapan karier CPNS dan analisis formasi"
-                width={600}
-                height={448}
-                sizes="(max-width: 767px) calc(100vw - 32px), 520px"
-                priority
-                className="hero-art"
-              />
-            </div>
-            <div className="hero-side">
-              <dl className="hero-metrics">
-                <div className="metric-card">
-                  <dt>Formasi dibuka</dt>
-                  <dd className="num" data-count={stats.formasi}>{formatNumber(stats.formasi)}</dd>
+          {hasPelamar && (
+            <div className="pelamar-strip reveal" style={{ ["--i" as string]: 5 }} aria-label="Ringkasan pelamar CPNS nasional">
+              <div className="pelamar-strip-head">
+                <p className="pelamar-strip-title">Perkembangan pelamar CPNS nasional</p>
+                {comp.asOfLabel && <p className="source">Data BKN hingga {comp.asOfLabel}</p>}
+              </div>
+              <dl className="pelamar-strip-grid">
+                <div>
+                  <dt>Pelamar memilih formasi</dt>
+                  <dd className="num" data-count={comp.totals.pelamar}>{formatNumber(comp.totals.pelamar)}</dd>
                 </div>
-                <div className="metric-card">
-                  <dt>Instansi aktif</dt>
-                  <dd className="num" data-count={stats.instansi}>{formatNumber(stats.instansi)}</dd>
+                <div>
+                  <dt>Sudah submit, {formatPct1(comp.totals.submit, comp.totals.pelamar)} dari pelamar</dt>
+                  <dd className="num" data-count={comp.totals.submit}>{formatNumber(comp.totals.submit)}</dd>
                 </div>
-                <div className="metric-card">
-                  <dt>Total kursi</dt>
-                  <dd className="num" data-count={stats.kursi}>{formatNumber(stats.kursi)}</dd>
+                <div>
+                  <dt>Rata-rata pelamar per kursi</dt>
+                  <dd className="num">{formatRatio(comp.totals.ratio)}</dd>
                 </div>
               </dl>
-              <ShareButton
-                title={HOME_TITLE}
-                text={`Cek ${formatNumber(stats.kursi)} kursi formasi CPNS 2026 sesuai jurusanmu di ${SITE_NAME}.`}
-                url={SITE_URL}
-              />
             </div>
-          </div>
+          )}
         </div>
       </section>
 
-      <section className="section alt features-sec" aria-labelledby="features-title">
+      <section className="section alt compete-sec" aria-labelledby="compete-title">
         <div className="wrap">
           <div className="sec-head reveal">
-            <h2 id="features-title">Alur persiapan pelamar</h2>
-            <p>Semua alat bantu yang dibutuhkan untuk menyaring lowongan, mengukur peluang, dan memantau tahapan seleksi.</p>
+            <h2 id="compete-title">Peta persaingan per instansi</h2>
+            <p>Pelamar terbanyak belum tentu paling ketat. Rasio dihitung dari pelamar memilih formasi dibagi kursi aktif SSCASN, sehingga peluang antar instansi terlihat adil.</p>
           </div>
-          <div className="feature-grid">
-            {FEATURES.map((f, i) => (
-              <Link key={f.title} href={f.href} className="feature-card reveal" style={{ ["--i" as string]: i }}>
-                <span className="feature-icon">{f.icon}</span>
-                <h3>{f.title}</h3>
-                <p>{f.desc}</p>
-                <span className="feature-cta">{f.cta}</span>
-              </Link>
-            ))}
-          </div>
+          {hasPelamar && ketat.length > 0 ? (
+            <>
+              <CompeteBoard
+                ketat={ketat.map((o) => ({ nama: o.nama, pelamar: o.pelamar, kursi: o.kursi, submit: o.submit, ratio: o.ratio }))}
+                longgar={longgar.map((o) => ({ nama: o.nama, pelamar: o.pelamar, kursi: o.kursi, submit: o.submit, ratio: o.ratio }))}
+              />
+              <div className="compete-foot reveal">
+                <div className="cta-row">
+                  <Link className="btn btn-primary" href="/instansi?urut=ketat">Lihat persaingan {comp.items.length} instansi</Link>
+                  <ShareButton
+                    title={HOME_TITLE}
+                    text={`Cek peta persaingan CPNS 2026: ${formatNumber(comp.totals.pelamar)} pelamar untuk ${formatNumber(stats.kursi)} kursi di ${stats.instansi} instansi.`}
+                    url={SITE_URL}
+                    label="Bagikan data persaingan"
+                  />
+                </div>
+                <p className="source">
+                  Pelamar adalah jumlah akun yang memilih formasi, sedangkan submit adalah pelamar yang sudah menyelesaikan pendaftaran.
+                  {comp.asOfLabel ? ` Sumber: rilis BKN hingga ${comp.asOfLabel} dan data formasi SSCASN.` : " Sumber: rilis BKN dan data formasi SSCASN."}
+                </p>
+              </div>
+            </>
+          ) : (
+            <div className="state">
+              <h3>Data pelamar BKN belum tersedia</h3>
+              <p>Rilis jumlah pelamar per instansi dari BKN belum dimuat. Kamu tetap bisa membandingkan kuota kursi seluruh instansi.</p>
+              <Link className="btn btn-secondary" href="/instansi">Lihat daftar instansi</Link>
+            </div>
+          )}
         </div>
       </section>
 
@@ -219,17 +178,7 @@ async function HomeContent() {
         <section className="alt" aria-labelledby="skd-title">
           <h2 id="skd-title" className="h reveal">Ambang batas SKD 2026</h2>
           <p className="h-sub reveal">Formasi umum wajib memenuhi ketiga nilai ini sekaligus sebelum peringkat dihitung.</p>
-          <div className="skd-art-wrap reveal" style={{ ["--i" as string]: 1 }}>
-            <Image
-              src="/images/skd-prep.jpg"
-              alt="Ilustrasi simulasi CAT SKD dan grafik capaian nilai"
-              width={688}
-              height={384}
-              sizes="(max-width: 899px) calc(100vw - 32px), 540px"
-              className="skd-art"
-            />
-          </div>
-          <dl className="skd-nums reveal" style={{ ["--i" as string]: 2 }}>
+          <dl className="skd-nums reveal" style={{ ["--i" as string]: 1 }}>
             <div>
               <dt>TWK, dari 150</dt>
               <dd className="num" data-count={SKD_UMUM.twk}>{SKD_UMUM.twk}</dd>
@@ -253,12 +202,14 @@ async function HomeContent() {
           <p className="h-sub reveal">Lima instansi pembuka kuota terbesar saat ini. Pilih untuk melihat seluruh formasinya.</p>
           <ol className="top-list reveal" style={{ ["--i" as string]: 1 }}>
             {topInstansi.map((o, i) => (
-              <li key={o.value}>
-                <Link href={formasiUrl({ instansi: o.value })}>
+              <li key={o.nama}>
+                <Link href={formasiUrl({ instansi: o.nama })}>
                   <span className="rk">{i + 1}</span>
                   <span className="nm-wrap">
-                    <span className="nm">{o.value}</span>
-                    <span className="top-sub">{formatNumber(o.formasi)} formasi dibuka</span>
+                    <span className="nm">{o.nama}</span>
+                    <span className="top-sub">
+                      {formatNumber(o.formasi)} formasi{o.pelamar !== null && o.ratio !== null ? `, ${formatNumber(o.pelamar)} pelamar, rasio ${formatRatio(o.ratio)}` : ""}
+                    </span>
                   </span>
                   <span className="num">{formatNumber(o.kursi)}</span>
                 </Link>
