@@ -1279,6 +1279,281 @@ dialog.ad-dialog::backdrop { background: rgb(0 0 0 / .55); backdrop-filter: blur
 .bp-cmp-lbl { font-size: var(--fs-2xs); color: var(--muted); font-weight: 500; }
 .bp-cmp-cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .bp-cmp-cells span { padding: 7px 10px; border-radius: 6px; background: var(--surface); font-size: var(--fs-xs); font-weight: 600; color: var(--ink); line-height: 1.3; overflow-wrap: anywhere; }
+
+/* Header actions (Masuk / Nama User + Tema + Menu) */
+.nav-actions { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.nav-akun { min-height: 44px; padding: 0 14px; font-size: var(--fs-xs); }
+.nav-akun.is-user { padding: 0 12px 0 6px; gap: 7px; max-width: 146px; }
+@media (min-width: 640px) { .nav-akun.is-user { max-width: 196px; } }
+.nav-akun-av {
+  width: 28px; height: 28px; border-radius: 50%; flex: none;
+  background: var(--accent); color: var(--on-accent);
+  font-size: var(--fs-2xs); font-weight: 700; display: grid; place-items: center;
+}
+.nav-akun-nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.menu-theme { display: grid; gap: 10px; }
+
+/* ===== Standalone Auth Pages (/masuk & /daftar, lepas dari header/footer panjang) ===== */
+.au-shell { min-height: 100svh; display: flex; flex-direction: column; background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 60%); }
+.au-top { padding: 14px 20px; border-bottom: 1px solid var(--hair); background: var(--bg); }
+.au-top-in { max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.au-back { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); text-decoration: none; }
+.au-back:hover { color: var(--accent); }
+.au-main { flex: 1; display: grid; place-items: center; padding: 28px 16px 40px; }
+.au-card { width: 100%; max-width: 440px; border: 1px solid var(--hair); border-top: 3px solid var(--accent); border-radius: var(--r-card); background: var(--bg); box-shadow: 0 10px 30px -18px rgba(15, 58, 89, 0.28); overflow: hidden; }
+.au-loading { padding: 28px; font-size: var(--fs-sm); color: var(--muted); }
+.au-card-head { padding: 22px 22px 16px; border-bottom: 1px solid var(--hair); display: grid; gap: 6px; }
+.au-badge { justify-self: start; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: var(--fs-2xs); font-weight: 700; }
+.au-card-head h1 { font-size: 1.375rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.015em; }
+.au-card-head p { font-size: var(--fs-xs); color: var(--muted); line-height: 1.5; }
+.au-form { padding: 20px 22px; display: grid; gap: 15px; }
+.au-card-foot { padding: 14px 22px 18px; border-top: 1px solid var(--hair); background: var(--surface); display: grid; gap: 4px; text-align: center; font-size: var(--fs-xs); color: var(--muted); }
+.au-help { font-size: var(--fs-2xs); color: var(--muted); }
+.au-foot { padding: 16px 20px; border-top: 1px solid var(--hair); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 20px; font-size: var(--fs-2xs); color: var(--muted); }
+.au-foot nav { display: flex; gap: 16px; }
+.au-foot a { color: var(--muted); text-decoration: none; font-weight: 600; }
+.au-foot a:hover { color: var(--accent); }
+.auth-consent { display: flex; align-items: flex-start; gap: 10px; font-size: var(--fs-xs); color: var(--muted); line-height: 1.5; cursor: pointer; }
+.auth-consent input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--accent); }
+.auth-err { padding: 10px 12px; border-radius: var(--r-ctrl); background: rgba(190, 18, 75, 0.08); border: 1px solid rgba(190, 18, 75, 0.28); color: var(--danger); font-size: var(--fs-xs); font-weight: 600; line-height: 1.45; }
+.auth-submit { width: 100%; min-height: 48px; }
+
+/* ===== Dashboard Peserta Bergaya Stisla (/home) dengan Palet antiCPNS ===== */
+.st-loading { min-height: 100svh; display: grid; place-items: center; font-size: var(--fs-sm); color: var(--muted); background: var(--surface); }
+.st-app { position: relative; min-height: 100svh; background: var(--surface); color: var(--ink); display: flex; }
+.st-navbar-bg { position: absolute; top: 0; left: 0; right: 0; height: 118px; background: linear-gradient(135deg, var(--panel) 0%, var(--accent) 100%); z-index: 0; }
+.st-backdrop { position: fixed; inset: 0; background: rgba(10, 26, 42, 0.48); z-index: 40; }
+
+/* Sidebar Stisla */
+.st-sidebar {
+  position: fixed; top: 0; bottom: 0; left: 0; width: 256px; z-index: 50;
+  background: var(--bg); border-right: 1px solid var(--hair);
+  display: flex; flex-direction: column; overflow-y: auto;
+  transform: translateX(-100%); transition: transform .22s var(--ease);
+  box-shadow: 0 12px 32px rgba(15, 58, 89, 0.16);
+}
+.st-sidebar.is-open { transform: translateX(0); }
+@media (min-width: 1024px) {
+  .st-sidebar { transform: none; box-shadow: 0 4px 16px rgba(15, 58, 89, 0.06); }
+  .st-backdrop { display: none; }
+}
+.st-brand-row { min-height: 64px; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--hair); }
+.st-brand { font-size: 1.125rem; font-weight: 700; letter-spacing: 0.02em; color: var(--accent); text-decoration: none; }
+.st-close-btn { min-height: 44px; padding: 0 10px; font-size: var(--fs-xs); }
+@media (min-width: 1024px) { .st-close-btn { display: none; } .st-brand-row { justify-content: center; } }
+
+.st-nav { flex: 1; padding: 14px 12px 18px; display: grid; align-content: start; gap: 4px; }
+.st-nav-hdr { padding: 12px 10px 4px; font-size: var(--fs-2xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.st-nav-hdr:first-child { padding-top: 2px; }
+.st-nav ul { list-style: none; display: grid; gap: 2px; }
+.st-nav-item {
+  display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 0 12px;
+  border-radius: var(--r-ctrl); text-decoration: none; font-size: var(--fs-xs); font-weight: 500;
+  color: var(--ink); transition: background-color .15s, color .15s;
+}
+.st-nav-item svg { flex: none; color: var(--muted); }
+.st-nav-item:hover { background: var(--surface); color: var(--accent); }
+.st-nav-item:hover svg { color: var(--accent); }
+.st-nav-item.is-active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+.st-nav-item.is-active svg { color: var(--accent-ink); }
+.st-side-cta { padding: 14px 14px 18px; border-top: 1px solid var(--hair); }
+.st-side-btn { width: 100%; min-height: 44px; font-size: var(--fs-xs); }
+
+/* Area Utama + Topbar Stisla */
+.st-body { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+@media (min-width: 1024px) { .st-body { margin-left: 256px; } }
+.st-topbar { min-height: 64px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #fff; }
+@media (min-width: 1024px) { .st-topbar { padding: 10px 28px; } }
+.st-topbar-left, .st-topbar-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.st-burger { min-width: 44px; min-height: 44px; padding: 0 10px; background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); }
+.st-burger:hover { background: rgba(255, 255, 255, 0.24); }
+@media (min-width: 1024px) { .st-burger { display: none; } }
+.st-top-meta { display: none; align-items: center; gap: 10px; }
+@media (min-width: 640px) { .st-top-meta { display: flex; } }
+.st-top-greet { font-size: var(--fs-sm); font-weight: 600; color: #fff; }
+.st-top-pill { padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); color: #e8f5fc; font-size: var(--fs-2xs); font-weight: 600; }
+.st-top-btn { min-height: 44px; padding: 0 12px; font-size: var(--fs-xs); font-weight: 600; background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); }
+.st-top-btn:hover { background: rgba(255, 255, 255, 0.24); }
+.st-user-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px; color: #fff; text-decoration: none; border-radius: var(--r-ctrl); }
+.st-user-chip:hover { background: rgba(255, 255, 255, 0.12); }
+.st-avatar { width: 32px; height: 32px; border-radius: 50%; background: #fff; color: var(--panel); font-size: var(--fs-2xs); font-weight: 700; display: grid; place-items: center; flex: none; }
+.st-user-name { display: none; font-size: var(--fs-xs); font-weight: 600; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 640px) { .st-user-name { display: inline; } }
+
+.st-main { flex: 1; padding: 4px 16px 32px; max-width: 1240px; width: 100%; margin: 0 auto; }
+@media (min-width: 1024px) { .st-main { padding: 6px 28px 40px; } }
+.st-page { display: grid; gap: 20px; }
+
+/* Floating Section Header Card khas Stisla */
+.st-section-header {
+  padding: 16px; border-radius: var(--r-card); background: var(--bg);
+  border: 1px solid var(--hair); box-shadow: 0 6px 20px -10px rgba(15, 58, 89, 0.18);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px;
+}
+@media (min-width: 640px) { .st-section-header { padding: 18px 20px; } }
+.st-section-header h1 { font-size: clamp(1.25rem, 3vw, 1.5rem); font-weight: 700; line-height: 1.25; color: var(--ink); }
+.st-breadcrumb { margin-top: 4px; font-size: var(--fs-xs); color: var(--muted); line-height: 1.45; }
+.st-breadcrumb b { color: var(--ink); font-weight: 600; }
+.st-header-cta { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; }
+.st-header-cta .btn { flex: 1; }
+@media (min-width: 560px) { .st-header-cta { width: auto; } .st-header-cta .btn { flex: none; } }
+
+/* 4 Kartu Statistik Ikon Berwarna khas Stisla (2x2 mobile-first, 4 kolom desktop) */
+.st-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 640px) { .st-stat-grid { gap: 14px; } }
+@media (min-width: 1120px) { .st-stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
+.st-stat-card {
+  padding: 12px; border-radius: var(--r-card); background: var(--bg);
+  border: 1px solid var(--hair); box-shadow: 0 4px 14px -10px rgba(15, 58, 89, 0.16);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0;
+}
+@media (min-width: 640px) {
+  .st-stat-card { padding: 16px; flex-direction: row; align-items: center; gap: 14px; }
+}
+.st-stat-icon { width: 42px; height: 42px; border-radius: 10px; color: #fff; display: grid; place-items: center; flex: none; }
+@media (min-width: 640px) { .st-stat-icon { width: 54px; height: 54px; } }
+.st-stat-icon.is-blue { background: var(--accent); box-shadow: 0 6px 14px -6px rgba(18, 112, 160, 0.55); }
+.st-stat-icon.is-navy { background: var(--panel); box-shadow: 0 6px 14px -6px rgba(15, 58, 89, 0.55); }
+.st-stat-icon.is-teal { background: #0f766e; box-shadow: 0 6px 14px -6px rgba(15, 118, 110, 0.5); }
+.st-stat-icon.is-crimson { background: var(--danger); box-shadow: 0 6px 14px -6px rgba(190, 18, 75, 0.5); }
+.st-stat-wrap { min-width: 0; display: grid; gap: 2px; }
+.st-stat-lbl { font-size: var(--fs-2xs); font-weight: 600; color: var(--muted); }
+.st-stat-val { font-size: 1.0625rem; font-weight: 700; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; }
+@media (min-width: 640px) { .st-stat-val { font-size: 1.25rem; } }
+.st-stat-val small { font-size: var(--fs-2xs); font-weight: 500; color: var(--muted); }
+.uh-ok-txt { color: var(--accent); }
+.uh-no-txt { color: var(--danger); }
+
+/* Progres Subtes di Beranda (/home) */
+.st-prog-list { list-style: none; display: grid; gap: 14px; }
+.st-prog-item { padding: 14px; border-radius: var(--r-ctrl); border: 1px solid var(--hair); background: var(--surface); display: grid; gap: 8px; }
+.st-prog-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.st-prog-top b { font-size: var(--fs-sm); font-weight: 700; color: var(--accent); margin-right: 8px; }
+.st-prog-top span { font-size: var(--fs-xs); color: var(--ink); font-weight: 600; }
+.st-prog-num { font-size: var(--fs-xs); font-weight: 700; color: var(--ink); white-space: nowrap; }
+.st-prog-track { position: relative; height: 8px; border-radius: 999px; background: var(--hair); overflow: hidden; }
+.st-prog-fill { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.st-prog-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--danger); }
+.st-prog-meta { font-size: var(--fs-2xs); color: var(--muted); }
+.st-prog-foot {
+  margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hair);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px;
+}
+.st-prog-note { font-size: var(--fs-xs); color: var(--muted); line-height: 1.5; flex: 1 1 220px; }
+
+/* Subpages /home/tryout, /home/riwayat, /home/kisi-kisi */
+.st-active-banner { border-left: 4px solid var(--accent); }
+.st-active-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+.st-active-row h2 { margin-top: 6px; font-size: 1.0625rem; font-weight: 700; color: var(--ink); }
+.st-subtest-grid { list-style: none; display: grid; gap: 10px; }
+@media (min-width: 720px) { .st-subtest-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.st-subtest-card { padding: 14px; border-radius: var(--r-ctrl); border: 1px solid var(--hair); background: var(--surface); display: grid; gap: 4px; }
+.st-subtest-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.st-subtest-top b { font-size: var(--fs-sm); font-weight: 700; color: var(--accent); }
+.st-subtest-top span { font-size: var(--fs-2xs); font-weight: 700; color: var(--ink); }
+.st-subtest-name { font-size: var(--fs-xs); font-weight: 600; color: var(--ink); }
+.st-subtest-meta { font-size: var(--fs-2xs); color: var(--muted); }
+.st-mini-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.st-mini-card { padding: 14px; border-radius: var(--r-card); background: var(--bg); border: 1px solid var(--hair); display: grid; gap: 2px; }
+.st-kisi-grid { margin-top: 0; }
+.st-empty-cta { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; }
+.st-hist-compact { grid-template-columns: minmax(0, 1fr); }
+
+/* 2-Column Main Grid & Stisla Cards */
+.st-grid { display: grid; gap: 20px; align-items: start; }
+@media (min-width: 1024px) { .st-grid { grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr); } }
+.st-col-main, .st-col-side { display: grid; gap: 20px; min-width: 0; }
+.st-card {
+  border-radius: var(--r-card); background: var(--bg);
+  border: 1px solid var(--hair); box-shadow: 0 4px 14px -10px rgba(15, 58, 89, 0.14);
+  overflow: hidden;
+}
+.st-card-header {
+  padding: 14px 16px; border-bottom: 1px solid var(--hair);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+}
+.st-card-header h2 { font-size: 1.0625rem; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.st-card-header p { margin-top: 2px; font-size: var(--fs-2xs); color: var(--muted); }
+.st-card-body { padding: 14px 16px; }
+@media (min-width: 640px) {
+  .st-card-header { padding: 16px 20px; }
+  .st-card-body { padding: 18px 20px; }
+}
+
+.st-pkg-grid { display: grid; gap: 14px; }
+@media (min-width: 720px) { .st-pkg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.st-pkg-item { padding: 16px; border-radius: var(--r-ctrl); border: 1px solid var(--hair); background: var(--surface); display: grid; gap: 10px; align-content: start; }
+.st-pkg-item h3 { font-size: 1rem; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.uh-pkg-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 8px; }
+.uh-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: var(--fs-2xs); font-weight: 700; justify-self: start; }
+.uh-pkg-meta { font-size: var(--fs-2xs); font-weight: 600; color: var(--muted); }
+.uh-pkg-desc, .uh-card-sub { font-size: var(--fs-xs); color: var(--muted); line-height: 1.5; }
+.uh-pkg-foot { padding-top: 10px; border-top: 1px solid var(--hair); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.uh-soon-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-size: var(--fs-2xs); font-weight: 600; color: var(--muted); }
+
+.st-hist-list { list-style: none; display: grid; gap: 12px; }
+.st-hist-row { padding: 14px 16px; border-radius: var(--r-ctrl); border: 1px solid var(--hair); background: var(--surface); display: grid; gap: 12px; }
+@media (min-width: 680px) { .st-hist-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
+.uh-hist-main { display: grid; gap: 4px; }
+.uh-hist-main h3 { font-size: var(--fs-sm); font-weight: 700; }
+.uh-hist-meta { font-size: var(--fs-2xs); color: var(--muted); }
+.uh-scores { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--fs-xs); color: var(--muted); }
+.uh-scores b { color: var(--ink); font-weight: 700; }
+.uh-hist-side { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.uh-pass-pill { padding: 4px 10px; border-radius: 999px; font-size: var(--fs-2xs); font-weight: 700; }
+.uh-pass-pill.is-ok { background: var(--accent-soft); color: var(--accent-ink); }
+.uh-pass-pill.is-no { background: rgba(190, 18, 75, 0.1); color: var(--danger); }
+
+.st-empty { display: grid; gap: 6px; }
+.st-empty h3 { font-size: var(--fs-sm); font-weight: 700; color: var(--ink); }
+.st-empty p { font-size: var(--fs-xs); color: var(--muted); line-height: 1.55; }
+
+/* Right Column Widgets */
+.st-ambang-body { display: grid; gap: 10px; }
+.st-ambang-rule { padding: 10px 12px; border-radius: var(--r-ctrl); background: var(--accent-soft); color: var(--accent-ink); font-size: var(--fs-xs); font-weight: 700; line-height: 1.45; }
+.st-ambang-date { font-size: var(--fs-2xs); color: var(--muted); }
+.st-subtest-list { list-style: none; display: grid; gap: 8px; margin-top: 2px; }
+.st-subtest-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: var(--r-ctrl); border: 1px solid var(--hair); background: var(--surface); }
+.st-subtest-list b { display: block; font-size: var(--fs-xs); font-weight: 700; color: var(--accent); }
+.st-subtest-list span { display: block; font-size: var(--fs-2xs); color: var(--muted); }
+.st-sub-val { font-size: var(--fs-xs); font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+.st-quick-list { display: grid; gap: 10px; }
+.st-quick-item {
+  display: grid; gap: 3px; padding: 12px 14px; border-radius: var(--r-ctrl);
+  border: 1px solid var(--hair); background: var(--surface); text-decoration: none;
+  transition: border-color .15s, background-color .15s;
+}
+.st-quick-item:hover { border-color: var(--accent); background: var(--bg); }
+.st-quick-item b { font-size: var(--fs-xs); font-weight: 700; color: var(--ink); }
+.st-quick-item span { font-size: var(--fs-2xs); color: var(--muted); line-height: 1.45; }
+
+/* Settings Form inside Stisla Card */
+.uh-settings-grid { display: grid; gap: 18px; align-items: start; }
+@media (min-width: 720px) { .uh-settings-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr); } }
+.uh-card { padding: 16px; border: 1px solid var(--hair); border-radius: var(--r-ctrl); background: var(--surface); display: grid; gap: 12px; }
+.uh-card-head h3 { font-size: var(--fs-sm); font-weight: 700; color: var(--ink); }
+.uh-form-fields { display: grid; gap: 12px; }
+.uh-form-foot { display: flex; justify-content: flex-start; padding-top: 4px; }
+.uh-ok { padding: 10px 12px; border-radius: var(--r-ctrl); background: var(--accent-soft); color: var(--accent-ink); font-size: var(--fs-xs); font-weight: 600; }
+.uh-account-actions { display: grid; gap: 10px; }
+.uh-account-actions .btn, .uh-account-actions form { width: 100%; }
+.uh-danger { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--hair); display: grid; gap: 10px; }
+.uh-danger summary { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-xs); font-weight: 600; color: var(--danger); cursor: pointer; }
+.uh-danger p { font-size: var(--fs-xs); color: var(--muted); line-height: 1.5; }
+.uh-btn-danger { background: var(--danger); color: #fff; border: 1px solid var(--danger); }
+.uh-btn-danger:hover { opacity: 0.92; }
+
+/* Slim Stisla Footer */
+.st-footer {
+  padding: 16px 20px; border-top: 1px solid var(--hair); background: var(--bg);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  font-size: var(--fs-2xs); color: var(--muted);
+}
+@media (min-width: 1024px) { .st-footer { padding: 16px 28px; } }
+.st-footer nav { display: flex; gap: 16px; }
+.st-footer a { color: var(--muted); text-decoration: none; font-weight: 600; }
+.st-footer a:hover { color: var(--accent); }
 .bp-cmp-cells span.is-win { background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent); }
 .bp-adu-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 

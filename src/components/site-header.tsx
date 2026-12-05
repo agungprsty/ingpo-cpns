@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useRef, useSyncExternalStore, type RefObject } from "react";
+import { Suspense, useRef, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 
 const NAV = [
   { href: "/", label: "Beranda" },
@@ -94,7 +94,7 @@ const MobileBottomNav = () => (
 
 function FabInner() {
   const path = usePathname();
-  if (!path || path === "/bantu-pilih" || path.startsWith("/bantu-pilih/")) return null;
+  if (!path || path === "/bantu-pilih" || path.startsWith("/bantu-pilih/") || path === "/masuk" || path === "/daftar" || path === "/akun" || path.startsWith("/akun/")) return null;
   return (
     <Link className="bp-fab" href="/bantu-pilih" aria-label="Bantu Pilih formasi CPNS">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -108,7 +108,7 @@ function FabInner() {
 }
 const BantuPilihFab = () => <Suspense fallback={null}><FabInner /></Suspense>;
 
-export function SiteHeader() {
+export function SiteHeader({ authSlot, mobileAuthSlot }: { authSlot?: ReactNode; mobileAuthSlot?: ReactNode }) {
   const menu = useRef<HTMLDialogElement>(null);
   const menuBtn = useRef<HTMLButtonElement>(null);
   const dark = useSyncExternalStore(onThemeChange, () => document.documentElement.dataset.theme === "dark", () => false);
@@ -128,10 +128,13 @@ export function SiteHeader() {
         <div className="wrap">
           <Link className="brand" href="/">antiCPNS</Link>
           <nav className="nav-links" aria-label="Utama"><NavLinks menu={menu} /></nav>
-          <button className="btn btn-ghost theme-head" type="button" onClick={toggleTheme} aria-pressed={dark} aria-label={dark ? "Ganti ke tema terang" : "Ganti ke tema gelap"}>
-            {dark ? "Terang" : "Gelap"}
-          </button>
-          <button className="btn btn-ghost menu-btn" type="button" ref={menuBtn} aria-haspopup="dialog" aria-controls="menu" onClick={() => menu.current?.showModal()}>Menu</button>
+          <div className="nav-actions">
+            {authSlot ?? <Link className="btn btn-secondary nav-akun" href="/masuk">Masuk</Link>}
+            <button className="btn btn-ghost theme-head" type="button" onClick={toggleTheme} aria-pressed={dark} aria-label={dark ? "Ganti ke tema terang" : "Ganti ke tema gelap"}>
+              {dark ? "Terang" : "Gelap"}
+            </button>
+            <button className="btn btn-ghost menu-btn" type="button" ref={menuBtn} aria-haspopup="dialog" aria-controls="menu" onClick={() => menu.current?.showModal()}>Menu</button>
+          </div>
         </div>
       </header>
       <dialog className="menu" id="menu" aria-label="Menu" ref={menu} onClose={() => menuBtn.current?.focus()} onClick={(e) => { if (e.target === menu.current) menu.current?.close(); }}>
@@ -140,8 +143,9 @@ export function SiteHeader() {
           <button className="btn btn-ghost" type="button" onClick={() => menu.current?.close()}>Tutup</button>
         </div>
         <NavLinks menu={menu} inMenu />
-        {/* Di ponsel tombol tema ada di sini, bukan di header */}
-        <div className="menu-theme">
+        {/* Di ponsel tombol akun & tema ada di sini agar header tetap lega */}
+        <div className="menu-theme" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) menu.current?.close(); }}>
+          {mobileAuthSlot ?? <Link className="btn btn-primary" href="/masuk">Masuk atau daftar</Link>}
           <button className="btn btn-secondary" type="button" onClick={toggleTheme} aria-pressed={dark}>
             {dark ? "Ganti ke tema terang" : "Ganti ke tema gelap"}
           </button>

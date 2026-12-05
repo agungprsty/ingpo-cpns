@@ -21,8 +21,9 @@ function validate(k: Key, raw: string): { value?: number; error: string } {
   return { value: v, error: "" };
 }
 
-export function SkdCalculator() {
-  const [jenis, setJenis] = useState("UMUM");
+export function SkdCalculator({ initialJenis }: { initialJenis?: string } = {}) {
+  const defaultJenis = initialJenis && (SKD_JENIS_ORDER as readonly string[]).includes(initialJenis) ? initialJenis : "UMUM";
+  const [jenis, setJenis] = useState(defaultJenis);
   const [vals, setVals] = useState<Record<Key, string>>({ twk: "", tiu: "", tkp: "" });
   const desktop = useSyncExternalStore(onMedia, () => matchMedia(DESKTOP).matches, () => false);
   const formRef = useRef<HTMLFormElement>(null);

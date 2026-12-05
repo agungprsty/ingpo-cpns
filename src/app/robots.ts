@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/format";
 
-const DISALLOW = ["/api/", "/admin"];
+const DISALLOW = ["/api/", "/admin", "/home", "/akun", "/masuk", "/daftar", "/tryout/kerjakan/", "/tryout/hasil/"];
 
 export default function robots(): MetadataRoute.Robots {
   return {

@@ -1,21 +1,27 @@
 "use client";
 
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 const AFFILIATE_URL = "https://s.shopee.co.id/9078dTCgYF?share_channel_code=2";
 const STORAGE_KEY_DATE = "cpns_ad_shown_date";
 const DELAY_MS = 5000;
+const QUIET_PREFIXES = ["/masuk", "/daftar", "/akun", "/tryout/kerjakan"];
 
 function todayKey(): string {
   return new Date().toLocaleDateString("en-CA");
 }
 
 // Popup afiliasi Shopee: tampil sekali sehari setelah user berada di halaman > 5 detik.
+// Tidak tampil di halaman autentikasi, ruang belajar akun, atau pengerjaan ujian.
 export function AffiliatePopup() {
+  const pathname = usePathname();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const suppressed = Boolean(pathname && QUIET_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`)));
 
   useEffect(() => {
+    if (suppressed) return;
     try {
       const today = todayKey();
       if (localStorage.getItem(STORAGE_KEY_DATE) === today) return;
@@ -35,7 +41,9 @@ export function AffiliatePopup() {
     } catch {
       // Abaikan jika penyimpanan browser diblokir.
     }
-  }, []);
+  }, [suppressed]);
+
+  if (suppressed) return null;
 
   function handleCloseAndRedirect() {
     dialogRef.current?.close();

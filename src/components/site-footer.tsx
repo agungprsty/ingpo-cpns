@@ -18,7 +18,7 @@ const OFFICIAL = [
   ["https://www.bkn.go.id", "Badan Kepegawaian Negara"],
   ["https://www.menpan.go.id", "KemenPANRB"],
 ];
-const PAGES = [["/", "Beranda"], ["/formasi", "Formasi"], ["/instansi", "Instansi"], ["/bantu-pilih", "Bantu Pilih formasi"], ["/jadwal", "Jadwal seleksi"], ["/skd", "SKD dan kalkulator"], ["/funfact", "Fun fact CPNS"], ["/tentang", "Tentang dan sumber data"], ["/kontak", "Kontak"]];
+const PAGES = [["/", "Beranda"], ["/formasi", "Formasi"], ["/instansi", "Instansi"], ["/bantu-pilih", "Bantu Pilih formasi"], ["/jadwal", "Jadwal seleksi"], ["/skd", "SKD dan kalkulator"], ["/home", "Ruang belajar"], ["/funfact", "Fun fact CPNS"], ["/tentang", "Tentang dan sumber data"], ["/privasi", "Kebijakan privasi"], ["/kontak", "Kontak"]];
 
 export function SiteFooter() {
   return (
