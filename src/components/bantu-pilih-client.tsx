@@ -108,6 +108,8 @@ export function BantuPilihClient({
     ?? "";
   const [insA, setInsA] = useState(defaultA);
   const [insB, setInsB] = useState(defaultB);
+  const [verdictOpen, setVerdictOpen] = useState(false);
+  const [openRecs, setOpenRecs] = useState<Record<string, boolean>>({});
 
   const verdict = useMemo(() => {
     const a = competition.find((c) => c.nama === insA);
@@ -379,6 +381,8 @@ export function BantuPilihClient({
                     const c = rec.candidate;
                     const gaji = formatGaji(c.penghasilanMin, c.penghasilanMax);
                     const loc = sameText(c.lokasiFormasi, c.instansi) ? null : cleanLokasi(c.lokasiFormasi, c.instansi);
+                    const isOpen = Boolean(openRecs[c.id]);
+                    const hasExtra = rec.reasons.length > 1 || rec.cautions.length > 0 || (loc !== null && loc.length > 65);
                     return (
                       <li key={c.id} className={`bp-rec${idx === 0 ? " is-top" : ""}`}>
                         <div className="bp-rec-head">
@@ -388,7 +392,7 @@ export function BantuPilihClient({
                         </div>
                         <h3>{c.namaJabatan}</h3>
                         <p className="bp-rec-ins">{c.instansi}</p>
-                        {loc && <p className="bp-rec-loc">{loc}</p>}
+                        {loc && <p className={`bp-rec-loc${isOpen ? "" : " is-clamp"}`}>{loc}</p>}
 
                         <dl className="bp-rec-specs">
                           <div>
@@ -411,24 +415,43 @@ export function BantuPilihClient({
                           </div>
                         </dl>
 
-                        {rec.reasons.length > 0 && (
-                          <div className="bp-rec-why">
-                            <p className="bp-rec-sub">Kenapa cocok</p>
-                            <ul>{rec.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
-                          </div>
+                        {!isOpen && rec.reasons[0] && (
+                          <p className="bp-rec-preview">{rec.reasons[0]}</p>
                         )}
 
-                        {rec.cautions.length > 0 && (
-                          <div className="bp-rec-warn">
-                            <p className="bp-rec-sub">Perlu diperhatikan</p>
-                            <ul>{rec.cautions.map((w, i) => <li key={i}>{w}</li>)}</ul>
-                          </div>
+                        {isOpen && (
+                          <>
+                            {rec.reasons.length > 0 && (
+                              <div className="bp-rec-why">
+                                <p className="bp-rec-sub">Kenapa cocok</p>
+                                <ul>{rec.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
+                              </div>
+                            )}
+                            {rec.cautions.length > 0 && (
+                              <div className="bp-rec-warn">
+                                <p className="bp-rec-sub">Perlu diperhatikan</p>
+                                <ul>{rec.cautions.map((w, i) => <li key={i}>{w}</li>)}</ul>
+                              </div>
+                            )}
+                          </>
                         )}
 
-                        <div className="bp-rec-actions">
-                          <Link className="btn btn-primary bp-btn-sm" href={`/formasi/${c.id}`}>Cek detail formasi</Link>
-                          <Link className="text-link" href={formasiUrl({ pendidikan: initialInput.pendidikan, instansi: c.instansi })}>
-                            Formasi lain di instansi ini
+                        <div className="bp-rec-foot">
+                          {hasExtra && (
+                            <button
+                              type="button"
+                              className="bp-verdict-toggle"
+                              aria-expanded={isOpen}
+                              onClick={() => setOpenRecs((cur) => ({ ...cur, [c.id]: !cur[c.id] }))}
+                            >
+                              {isOpen ? "Ringkas" : "Alasan & catatan"}
+                            </button>
+                          )}
+                          <Link className={`bp-detail-cta${idx === 0 ? " is-primary" : ""}`} href={`/formasi/${c.id}`}>
+                            <span>Cek detail</span>
+                            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M5 10h10M11 6l4 4-4 4" />
+                            </svg>
                           </Link>
                         </div>
                       </li>
@@ -478,25 +501,33 @@ export function BantuPilihClient({
               <div className="bp-verdict" aria-live="polite">
                 <div className="bp-verdict-box">
                   <p className="bp-verdict-lead">{verdict.summary}</p>
-                  <ul className="bp-verdict-points">
-                    <li>{verdict.pickAIf}</li>
-                    <li>{verdict.pickBIf}</li>
-                  </ul>
+                  {verdictOpen && (
+                    <ul className="bp-verdict-points">
+                      <li>{verdict.pickAIf}</li>
+                      <li>{verdict.pickBIf}</li>
+                    </ul>
+                  )}
+                  <button
+                    type="button"
+                    className="bp-verdict-toggle"
+                    aria-expanded={verdictOpen}
+                    onClick={() => setVerdictOpen((v) => !v)}
+                  >
+                    {verdictOpen ? "Ringkas kesimpulan" : "Baca alasan lengkap"}
+                  </button>
                 </div>
 
-                <div className="bp-compare-list">
+                <div className="bp-cmp-table" aria-label="Perbandingan 2 instansi">
+                  <div className="bp-cmp-head">
+                    <span>{verdict.a.nama}</span>
+                    <span>{verdict.b.nama}</span>
+                  </div>
                   {verdict.metrics.map((m) => (
-                    <div key={m.label} className="bp-compare-row">
-                      <p className="bp-compare-lbl">{m.label}</p>
-                      <div className="bp-compare-pair">
-                        <div className={m.winner === "a" ? "is-win" : ""}>
-                          <span className="bp-compare-who">{verdict.a.nama}</span>
-                          <b className="num">{m.aText}</b>
-                        </div>
-                        <div className={m.winner === "b" ? "is-win" : ""}>
-                          <span className="bp-compare-who">{verdict.b.nama}</span>
-                          <b className="num">{m.bText}</b>
-                        </div>
+                    <div key={m.label} className="bp-cmp-row">
+                      <p className="bp-cmp-lbl">{m.label}</p>
+                      <div className="bp-cmp-cells">
+                        <span className={`num${m.winner === "a" ? " is-win" : ""}`}>{m.aText}</span>
+                        <span className={`num${m.winner === "b" ? " is-win" : ""}`}>{m.bText}</span>
                       </div>
                     </div>
                   ))}
