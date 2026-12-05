@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large", "max-video-preview": -1 },
   },
   openGraph: { type: "website", siteName: SITE_NAME, locale: "id_ID", title: HOME_TITLE, description: HOME_DESC, url: "/", images: [OG_IMAGE] },
-  twitter: { card: "summary_large_image", title: HOME_TITLE, description: HOME_DESC, images: [OG_IMAGE.url] },
+  twitter: { card: "summary_large_image", title: HOME_TITLE, description: HOME_DESC, images: [{ url: OG_IMAGE.url, alt: OG_IMAGE.alt }] },
   formatDetection: { telephone: false }, // angka kursi/gaji jangan dijadikan tautan telepon di iOS
 };
 

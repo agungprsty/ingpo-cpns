@@ -77,8 +77,8 @@ async function Detail({ id }: { id: string }) {
             <a className="btn btn-primary" href={SSCASN_URL} target="_blank" rel="noopener">Daftar di situs resmi SSCASN</a>
             <BackToResults />
             <ShareButton
-              title={`${f.namaJabatan} di ${f.instansi}`}
-              text={`Cek formasi ${f.namaJabatan} di ${f.instansi} untuk ${formatNumber(f.jumlah)} kursi CPNS 2026.`}
+              title={`${f.namaJabatan} di ${f.instansi}, CPNS 2026 | antiCPNS`}
+              text={`Cek formasi ${f.namaJabatan} di ${f.instansi} untuk ${formatNumber(f.jumlah)} kursi CPNS 2026 di antiCPNS.`}
               label="Bagikan"
             />
           </div>

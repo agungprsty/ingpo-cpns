@@ -15,7 +15,7 @@ import {
   type SkbPref,
 } from "@/lib/advisor";
 import { jenisLabel, JENIS_ORDER } from "@/lib/cpns";
-import { formatGaji, formatNumber, sameText, SITE_URL } from "@/lib/format";
+import { formatGaji, formatNumber, sameText } from "@/lib/format";
 import { formatRatio, type InstansiCompetition } from "@/lib/pelamar";
 import { formasiUrl } from "@/lib/url";
 
@@ -144,7 +144,8 @@ export function BantuPilihClient({
   };
 
   const activePrioDesc = PRIORITAS_OPTS.find((o) => o.key === prioritas)?.desc ?? "";
-  const shareUrl = `${SITE_URL}${buildAdvisorUrl(initialInput)}`;
+  const sharePath = buildAdvisorUrl(initialInput);
+  const shareLoc = initialInput.penempatan ? ` penempatan ${initialInput.penempatan}` : "";
 
   return (
     <>
@@ -340,9 +341,9 @@ export function BantuPilihClient({
                   </p>
                 </div>
                 <ShareButton
-                  title={`Rekomendasi CPNS 2026 untuk ${initialInput.pendidikan}`}
-                  text={`Cek rekomendasi formasi CPNS 2026 terbaik untuk jurusan ${initialInput.pendidikan} di antiCPNS.`}
-                  url={shareUrl}
+                  title={`Rekomendasi CPNS 2026 ${initialInput.pendidikan}${shareLoc} | antiCPNS`}
+                  text={`Cek rekomendasi formasi CPNS 2026 untuk lulusan ${initialInput.pendidikan}${shareLoc} di antiCPNS.`}
+                  url={sharePath}
                   label="Bagikan"
                 />
               </div>

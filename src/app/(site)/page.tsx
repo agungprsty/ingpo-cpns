@@ -158,8 +158,8 @@ async function HomeContent() {
                   <Link className="btn btn-secondary" href="/instansi?urut=ketat">Lihat persaingan {comp.items.length} instansi</Link>
                   <ShareButton
                     title={HOME_TITLE}
-                    text={`Cek peta persaingan CPNS 2026: ${formatNumber(comp.totals.pelamar)} pelamar untuk ${formatNumber(stats.kursi)} kursi di ${stats.instansi} instansi.`}
-                    url={SITE_URL}
+                    text={`Cek formasi, Bantu Pilih, dan peta persaingan CPNS 2026: ${formatNumber(comp.totals.pelamar)} pelamar untuk ${formatNumber(stats.kursi)} kursi di ${stats.instansi} instansi.`}
+                    url="/"
                     label="Bagikan data persaingan"
                   />
                 </div>

@@ -34,7 +34,7 @@ test("halaman utama: judul unik berkata kunci, deskripsi pas, canonical, gambar 
     expect(new URL(m.hreflang!).pathname, p).toBe(p);
     expect(m.robots ?? "", p).not.toContain("noindex");
     expect(m.ogTitle, p).toBeTruthy();
-    expect(m.ogImage, p).toMatch(/\/opengraph-image$/);
+    expect(m.ogImage, p).toMatch(/\/opengraph-image\?v=\d+$/);
     expect(m.ld.length, `${p} harus punya JSON-LD`).toBeGreaterThan(0);
   }
   expect(titles.size).toBe(STATIC.length);

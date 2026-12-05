@@ -20,7 +20,24 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 export async function generateMetadata({ searchParams }: PageProps<"/bantu-pilih">): Promise<Metadata> {
   const sp = await searchParams;
-  const hasQuery = Boolean(first(sp.jurusan) || first(sp.penempatan) || first(sp.a));
+  const jurusan = first(sp.jurusan).slice(0, 120);
+  const penempatan = first(sp.penempatan).slice(0, 60);
+  const hasQuery = Boolean(jurusan || penempatan || first(sp.a));
+  if (jurusan) {
+    const locPart = penempatan ? ` penempatan ${penempatan}` : "";
+    const qs = new URLSearchParams();
+    qs.set("jurusan", jurusan);
+    if (penempatan) qs.set("penempatan", penempatan);
+    if (first(sp.umur)) qs.set("umur", first(sp.umur));
+    if (first(sp.prioritas)) qs.set("prioritas", first(sp.prioritas));
+    return pageMeta({
+      title: `Rekomendasi CPNS 2026 ${jurusan}${locPart}`,
+      description: `Lihat rekomendasi formasi CPNS 2026 terbaik untuk lulusan ${jurusan}${locPart} berdasarkan data SSCASN dan rasio pelamar BKN.`,
+      path: "/bantu-pilih",
+      ogUrl: `/bantu-pilih?${qs.toString()}`,
+      index: false,
+    });
+  }
   return pageMeta({
     title: TITLE,
     description: DESC,

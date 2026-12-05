@@ -3,26 +3,39 @@ import { SITE_URL } from "@/lib/format";
 
 export const SITE_NAME = "antiCPNS";
 export const HOME_TITLE = "Cari formasi CPNS 2026 sesuai jurusan | antiCPNS";
-export const HOME_DESC = "Cari formasi CPNS 2026 sesuai jurusan di ijazah, peta persaingan pelamar BKN, jadwal seleksi, dan kalkulator ambang batas SKD dari data SSCASN.";
+export const HOME_DESC = "Cari formasi CPNS 2026 sesuai jurusan, Bantu Pilih formasi, peta persaingan pelamar BKN, jadwal seleksi, dan kalkulator SKD dari data SSCASN.";
 
-// openGraph di halaman menimpa gambar dari file konvensi app/opengraph-image, jadi dirujuk eksplisit.
-export const OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "antiCPNS: formasi, persaingan pelamar BKN, jadwal, dan SKD CPNS 2026" };
+// Versi query (?v=2) memaksa WhatsApp, Telegram, Facebook, dan X memuat gambar pratinjau terbaru.
+export const OG_IMAGE = {
+  url: "/opengraph-image?v=2",
+  width: 1200,
+  height: 630,
+  type: "image/png",
+  alt: "antiCPNS: formasi SSCASN, Bantu Pilih, peta persaingan pelamar BKN, jadwal, dan SKD CPNS 2026",
+};
 
-type PageMeta = { title: string | { absolute: string }; description: string; path: string; index?: boolean };
+type PageMeta = {
+  title: string | { absolute: string };
+  description: string;
+  path: string;
+  ogUrl?: string;
+  index?: boolean;
+};
 
 /**
  * Metadata satu halaman: judul, deskripsi, canonical, hreflang id-ID, dan Open Graph sendiri.
  * openGraph di halaman MENGGANTI milik layout (tidak digabung), jadi siteName/locale diulang di sini.
  * Halaman berfilter campuran diberi noindex agar Google tidak mengindeks ribuan variasi URL.
  */
-export function pageMeta({ title, description, path, index = true }: PageMeta): Metadata {
-  const ogTitle = typeof title === "string" ? title : title.absolute;
+export function pageMeta({ title, description, path, ogUrl, index = true }: PageMeta): Metadata {
+  const ogTitle = typeof title === "string" ? `${title} | ${SITE_NAME}` : title.absolute;
+  const shareUrl = ogUrl ?? path;
   return {
     title,
     description,
     alternates: { canonical: path, languages: { "id-ID": path } },
-    openGraph: { type: "website", siteName: SITE_NAME, locale: "id_ID", title: ogTitle, description, url: path, images: [OG_IMAGE] },
-    twitter: { card: "summary_large_image", title: ogTitle, description, images: [OG_IMAGE.url] },
+    openGraph: { type: "website", siteName: SITE_NAME, locale: "id_ID", title: ogTitle, description, url: shareUrl, images: [OG_IMAGE] },
+    twitter: { card: "summary_large_image", title: ogTitle, description, images: [{ url: OG_IMAGE.url, alt: OG_IMAGE.alt }] },
     ...(index ? {} : { robots: { index: false, follow: true } }),
   };
 }

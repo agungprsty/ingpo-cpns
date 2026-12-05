@@ -512,8 +512,8 @@ async function FunFactContent() {
           <div className="cta-row" style={{ marginTop: 32 }}>
             <ShareButton
               title="Fun fact CPNS 2026 | antiCPNS"
-              text="Cek fakta persaingan BKN dan syarat penting SK instansi CPNS 2026 di antiCPNS."
-              url={`${SITE_URL}/funfact`}
+              text="Cek 41 fakta persaingan pelamar BKN dan syarat penting SK instansi CPNS 2026 di antiCPNS."
+              url="/funfact"
               label="Bagikan halaman ini"
             />
           </div>
