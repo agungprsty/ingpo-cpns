@@ -4,16 +4,21 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { InstansiSortSelect } from "@/components/search-forms";
 import { getInstansiCompetition } from "@/lib/data";
-import { formatGaji, formatNumber } from "@/lib/format";
+import { formatGaji, formatNumber, SITE_URL } from "@/lib/format";
 import { filterSortInstansi, formatPct1, formatRatio, parseInstansiSort, type InstansiSort } from "@/lib/pelamar";
-import { pageMeta } from "@/lib/seo";
+import { breadcrumbLd, ldJson, ORG_ID, pageMeta } from "@/lib/seo";
 import { formasiUrl } from "@/lib/url";
 
-export const metadata: Metadata = pageMeta({
-  title: "Instansi dan persaingan CPNS 2026",
-  description: "Bandingkan 22 instansi CPNS 2026 berdasarkan kuota kursi, jumlah pelamar, jumlah submit, rasio persaingan, dan kisaran gaji. Data SSCASN dan rilis resmi BKN.",
-  path: "/instansi",
-});
+export async function generateMetadata({ searchParams }: PageProps<"/instansi">): Promise<Metadata> {
+  const sp = await searchParams;
+  const hasQuery = Boolean(first(sp.q) || (first(sp.urut) && first(sp.urut) !== "kursi"));
+  return pageMeta({
+    title: "Instansi dan persaingan pelamar CPNS 2026",
+    description: "Bandingkan 22 instansi CPNS 2026 berdasarkan kuota kursi, jumlah pelamar, jumlah submit, rasio persaingan, dan kisaran gaji. Data SSCASN dan rilis resmi BKN.",
+    path: "/instansi",
+    index: !hasQuery,
+  });
+}
 
 function instansiUrl(p: { urut?: InstansiSort; q?: string }) {
   const sp = new URLSearchParams();
@@ -27,8 +32,13 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 export default function Page({ searchParams }: PageProps<"/instansi">) {
   return (
-    <Suspense fallback={<section className="page-head"><div className="wrap"><h1>Instansi dan persaingan CPNS 2026</h1><p className="lede-sm">Memuat daftar instansi dan data pelamar…</p></div></section>}>
-      {searchParams.then((sp) => <Content urut={parseInstansiSort(first(sp.urut))} q={first(sp.q).slice(0, 80)} />)}
+    <Suspense fallback={<section className="page-head"><div className="wrap"><h1>Instansi CPNS 2026</h1><p className="lede-sm">Memuat daftar instansi dan data pelamar…</p></div></section>}>
+      {searchParams.then((sp) => (
+        <Content
+          urut={parseInstansiSort(first(sp.urut))}
+          q={first(sp.q).slice(0, 80)}
+        />
+      ))}
     </Suspense>
   );
 }
@@ -39,12 +49,41 @@ async function Content({ urut, q }: { urut: InstansiSort; q: string }) {
   const list = filterSortInstansi(comp.items, urut, q);
   const hasPelamar = comp.totals.pelamar > 0;
   const maxRatio = Math.max(...comp.items.map((x) => x.ratio ?? 0), 1);
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Dataset",
+        name: "Peta Persaingan dan Pelamar Instansi CPNS 2026",
+        description: `Perbandingan ${comp.items.length} instansi CPNS 2026 dengan ${formatNumber(comp.totals.kursi)} kursi${hasPelamar ? `, ${formatNumber(comp.totals.pelamar)} pelamar, dan ${formatNumber(comp.totals.submit)} submit menurut rilis BKN hingga ${comp.asOfLabel}` : ""}.`,
+        url: `${SITE_URL}/instansi`,
+        inLanguage: "id-ID",
+        isAccessibleForFree: true,
+        spatialCoverage: { "@type": "Place", name: "Indonesia" },
+        creator: { "@id": ORG_ID },
+        variableMeasured: ["Kuota kursi", "Jumlah pelamar", "Jumlah submit", "Rasio persaingan", "Kisaran gaji"],
+      },
+      {
+        "@type": "ItemList",
+        name: "Daftar instansi CPNS 2026",
+        numberOfItems: comp.items.length,
+        itemListElement: comp.items.map((item, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          name: item.nama,
+          url: SITE_URL + formasiUrl({ instansi: item.nama }),
+        })),
+      },
+      breadcrumbLd([["Beranda", "/"], ["Instansi", "/instansi"]]),
+    ],
+  };
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
       <section className="page-head ins-head">
         <div className="wrap">
-          <h1>Instansi dan persaingan CPNS 2026</h1>
+          <h1>Instansi CPNS 2026</h1>
           <p className="lede-sm">
             {comp.items.length} instansi membuka {formatNumber(comp.totals.kursi)} kursi CPNS. Bandingkan kuota, pelamar, dan rasio persaingan sebelum memilih.
           </p>
@@ -74,7 +113,7 @@ async function Content({ urut, q }: { urut: InstansiSort; q: string }) {
         </div>
       </section>
 
-      <section className="rank-sec section" aria-label="Daftar dan persaingan instansi">
+      <section className="rank-sec section" aria-label="Daftar instansi">
         <div className="wrap">
           <div className="ins-controls">
             <form className="ins-search" method="get" action="/instansi" role="search">
@@ -97,7 +136,7 @@ async function Content({ urut, q }: { urut: InstansiSort; q: string }) {
           {list.length === 0 ? (
             <div className="state">
               <h2>Instansi tidak ditemukan</h2>
-              <p>Tidak ada instansi CPNS yang cocok dengan kata kunci {q}. Coba kata lebih singkat atau tampilkan seluruh instansi.</p>
+              <p>{q ? `Tidak ada instansi CPNS yang cocok dengan kata kunci ${q}.` : "Belum ada instansi CPNS pada pilihan ini."} Coba ubah pilihan atau tampilkan seluruh instansi.</p>
               <Link className="btn btn-secondary" href="/instansi">Tampilkan semua instansi</Link>
             </div>
           ) : (

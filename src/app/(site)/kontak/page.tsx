@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import { breadcrumbLd, ldJson, pageMeta, WEBSITE_ID } from "@/lib/seo";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ContactForm, SubscribeForm } from "@/components/forms";
 import { getOptions } from "@/lib/data";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, SITE_URL } from "@/lib/format";
 
 export const metadata: Metadata = pageMeta({
   title: "Kontak",
@@ -13,9 +13,9 @@ export const metadata: Metadata = pageMeta({
 });
 
 const ROUTES = [
-  { title: "Akun, lupa kata sandi, verifikasi, atau kendala pendaftaran", text: "Hanya bisa ditangani BKN melalui layanan resmi SSCASN.", href: "https://helpdesk-sscasn.bkn.go.id", cta: "Buka Helpdesk SSCASN", primary: true },
+  { title: "Akun, lupa kata sandi, verifikasi, atau kendala pendaftaran", text: "Hanya bisa ditangani BKN melalui layanan resmi SSCASN.", href: "https://helpdesk-sscasn.bkn.go.id", cta: "Buka Helpdesk SSCASN" },
   { title: "Persyaratan, kuota, atau penempatan formasi tertentu", text: "Ditentukan instansi. Baca pengumuman resmi instansi di SSCASN.", href: "https://sscasn.bkn.go.id/daftar-formasi/", cta: "Daftar formasi SSCASN" },
-  { title: "Data di antiCPNS keliru, saran fitur, atau pertanyaan tentang situs ini", text: "Kirim lewat formulir di bawah. Sertakan tautan formasi bila melaporkan data keliru.", href: "#form-kontak", cta: "Isi formulir" },
+  { title: "Data di antiCPNS keliru, saran fitur, atau pertanyaan tentang situs ini", text: "Kirim lewat formulir di bawah. Sertakan tautan formasi bila melaporkan data keliru.", href: "#form-kontak", cta: "Isi formulir", primary: true },
   { title: "Kerja sama atau pembuatan situs", text: "antiCPNS dikembangkan oleh bantubuat.web.id.", href: "https://bantubuat.web.id", cta: "Kunjungi bantubuat.web.id" },
 ];
 
@@ -25,9 +25,24 @@ async function SubscribeWithJurusan() {
   return <SubscribeForm id="sub-kontak" title="Langganan kabar CPNS" pendidikan={opts.pendidikan.map((o) => ({ value: o.value, label: o.value, meta: `${formatNumber(o.kursi)} kursi` }))} />;
 }
 
+const CONTACT_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ContactPage",
+      name: "Kontak antiCPNS",
+      url: `${SITE_URL}/kontak`,
+      inLanguage: "id-ID",
+      isPartOf: { "@id": WEBSITE_ID },
+    },
+    breadcrumbLd([["Beranda", "/"], ["Kontak", "/kontak"]]),
+  ],
+};
+
 export default function Page() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(CONTACT_LD) }} />
       <section className="page-head">
         <div className="wrap">
           <h1>Kontak</h1>

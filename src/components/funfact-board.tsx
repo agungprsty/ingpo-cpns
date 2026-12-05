@@ -28,10 +28,13 @@ type Props = {
   instansiList: string[];
 };
 
-// Daftar ringkas fun fact: fokus pada poin inti dan rincian yang bisa dibuka saat dibutuhkan.
+// Daftar ringkas fun fact: fokus pada poin inti, tampilkan 8 dulu agar ponsel tidak terlalu panjang.
+const INITIAL_SHOW = 8;
+
 export function FunFactBoard({ facts, instansiList }: Props) {
   const [tab, setTab] = useState<"semua" | "umum" | "instansi">("semua");
   const [selectedInstansi, setSelectedInstansi] = useState("");
+  const [showAll, setShowAll] = useState(false);
 
   const visible = facts.filter((f) => {
     if (tab === "umum" && f.category !== "umum") return false;
@@ -39,6 +42,8 @@ export function FunFactBoard({ facts, instansiList }: Props) {
     if (tab === "instansi" && selectedInstansi && f.instansi !== selectedInstansi) return false;
     return true;
   });
+  const shown = showAll ? visible : visible.slice(0, INITIAL_SHOW);
+  const more = visible.length - shown.length;
 
   return (
     <div>
@@ -49,7 +54,7 @@ export function FunFactBoard({ facts, instansiList }: Props) {
             role="tab"
             aria-selected={tab === "semua"}
             className={`tab-btn${tab === "semua" ? " active" : ""}`}
-            onClick={() => { setTab("semua"); setSelectedInstansi(""); }}
+            onClick={() => { setTab("semua"); setSelectedInstansi(""); setShowAll(false); }}
           >
             Semua
           </button>
@@ -58,7 +63,7 @@ export function FunFactBoard({ facts, instansiList }: Props) {
             role="tab"
             aria-selected={tab === "umum"}
             className={`tab-btn${tab === "umum" ? " active" : ""}`}
-            onClick={() => { setTab("umum"); setSelectedInstansi(""); }}
+            onClick={() => { setTab("umum"); setSelectedInstansi(""); setShowAll(false); }}
           >
             Umum
           </button>
@@ -67,7 +72,7 @@ export function FunFactBoard({ facts, instansiList }: Props) {
             role="tab"
             aria-selected={tab === "instansi"}
             className={`tab-btn${tab === "instansi" ? " active" : ""}`}
-            onClick={() => setTab("instansi")}
+            onClick={() => { setTab("instansi"); setShowAll(false); }}
           >
             Per instansi
           </button>
@@ -80,7 +85,7 @@ export function FunFactBoard({ facts, instansiList }: Props) {
               id="ff-instansi"
               className="input"
               value={selectedInstansi}
-              onChange={(e) => setSelectedInstansi(e.target.value)}
+              onChange={(e) => { setSelectedInstansi(e.target.value); setShowAll(false); }}
             >
               <option value="">Semua instansi</option>
               {instansiList.map((ins) => (
@@ -92,7 +97,7 @@ export function FunFactBoard({ facts, instansiList }: Props) {
       </div>
 
       <ol className="ff-list">
-        {visible.map((item) => (
+        {shown.map((item) => (
           <li key={item.id} className="ff-row">
             <div className="ff-aside">
               <span className="funfact-tag">{item.tag}</span>
@@ -132,6 +137,13 @@ export function FunFactBoard({ facts, instansiList }: Props) {
           </li>
         ))}
       </ol>
+      {more > 0 && (
+        <div className="more-rows">
+          <button type="button" className="btn btn-secondary" onClick={() => setShowAll(true)}>
+            Tampilkan {more} fakta lainnya
+          </button>
+        </div>
+      )}
     </div>
   );
 }

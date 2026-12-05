@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import { breadcrumbLd, ldJson, ORG_ID, pageMeta } from "@/lib/seo";
 import { SKD_UMUM } from "@/lib/cpns";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { SkdCalculator } from "@/components/skd-calculator";
 import { getOptions } from "@/lib/data";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, SITE_URL } from "@/lib/format";
 import { formasiUrl } from "@/lib/url";
 
 const U = SKD_UMUM;
@@ -23,22 +23,40 @@ const RULES = [
   ["PUTRA/PUTRI PAPUA", "Putra/putri Papua", "Total minimal 286 dan TIU minimal 60"],
 ];
 
+const SKD_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      name: "Kalkulator Nilai SKD CPNS 2026",
+      description: `Kalkulator gratis untuk menghitung kelulusan nilai tryout TWK, TIU, dan TKP terhadap ambang batas SKD CPNS 2026 menurut KepmenPANRB Nomor 674 Tahun 2026.`,
+      url: `${SITE_URL}/skd`,
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Web",
+      inLanguage: "id-ID",
+      isAccessibleForFree: true,
+      publisher: { "@id": ORG_ID },
+      offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" },
+    },
+    breadcrumbLd([["Beranda", "/"], ["SKD CPNS 2026", "/skd"]]),
+  ],
+};
+
 export default function Page() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(SKD_LD) }} />
       <section className="page-head">
         <div className="wrap">
           <h1>SKD CPNS 2026</h1>
-          <p className="lede-sm">Seleksi Kompetensi Dasar adalah ujian berbasis komputer yang wajib dilewati semua pelamar CPNS. Sumber: KepmenPANRB Nomor 674 Tahun 2026.</p>
-          <aside className="soon" aria-labelledby="soon-title">
-            <div>
-              <p className="soon-tag">Segera hadir</p>
-              <h2 id="soon-title">Tryout SKD gratis</h2>
-              <p>Latihan soal SKD lengkap dengan penilaian otomatis sesuai ambang batas 2026. Gratis untuk semua pelamar.</p>
-            </div>
-            {/* Belum ada fiturnya: aksi yang tersedia adalah langganan kabar di footer */}
-            <a className="btn btn-secondary" href="#sub-foot">Kabari saya lewat email</a>
-          </aside>
+          <p className="lede-sm">Hitung skor tryout-mu terhadap ambang batas resmi KepmenPANRB Nomor 674 Tahun 2026 dan pahami komposisi 110 soal CAT SKD.</p>
+        </div>
+      </section>
+      <section className="section alt" aria-labelledby="calc-title">
+        <div className="wrap">
+          <h2 className="h" id="calc-title">Kalkulator nilai tryout</h2>
+          <p className="h-sub">Masukkan nilai tryout-mu untuk melihat apakah sudah melewati ambang batas sesuai jenis formasi.</p>
+          <SkdCalculator />
         </div>
       </section>
       <section className="skd on-panel" aria-labelledby="fmt-title">
@@ -50,7 +68,7 @@ export default function Page() {
             <div><dt>nilai maksimal</dt><dd className="num">550</dd></div>
             <div><dt>subtes: TWK, TIU, dan TKP</dt><dd className="num">3</dd></div>
           </dl>
-          <div className="table-scroll" style={{ marginTop: 32 }}>
+          <div className="table-scroll" style={{ marginTop: 28 }}>
             <table className="rules-table">
               <caption className="h-sub" style={{ textAlign: "left", marginBottom: 8 }}>Komposisi soal dan cara penilaian</caption>
               <thead><tr><th scope="col">Subtes</th><th scope="col">Soal</th><th scope="col">Penilaian</th><th scope="col">Nilai maksimal</th></tr></thead>
@@ -61,13 +79,6 @@ export default function Page() {
               </tbody>
             </table>
           </div>
-        </div>
-      </section>
-      <section className="section alt" aria-labelledby="calc-title">
-        <div className="wrap">
-          <h2 className="h" id="calc-title">Kalkulator nilai tryout</h2>
-          <p className="h-sub">Masukkan nilai tryout-mu untuk melihat apakah sudah melewati ambang batas sesuai jenis formasi.</p>
-          <SkdCalculator />
         </div>
       </section>
       <section className="section" aria-labelledby="rules-title">
@@ -84,6 +95,14 @@ export default function Page() {
             </table>
           </div>
           <p className="source" style={{ marginTop: 16 }}>Sumber: KepmenPANRB Nomor 674 Tahun 2026. Pelamar formasi lulusan terbaik juga wajib berpredikat cumlaude dengan akreditasi A/Unggul untuk perguruan tinggi dan prodi saat lulus.</p>
+          <aside className="soon" aria-labelledby="soon-title">
+            <div>
+              <p className="soon-tag">Segera hadir</p>
+              <h2 id="soon-title">Tryout SKD gratis</h2>
+              <p>Latihan soal SKD lengkap dengan penilaian otomatis sesuai ambang batas 2026. Gratis untuk semua pelamar.</p>
+            </div>
+            <a className="btn btn-secondary" href="#sub-foot">Kabari saya lewat email</a>
+          </aside>
         </div>
       </section>
     </>

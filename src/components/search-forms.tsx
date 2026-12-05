@@ -140,6 +140,7 @@ export function InstansiSortSelect({ urut, q }: { urut: string; q: string }) {
       >
         <option value="kursi">Kursi terbanyak</option>
         <option value="ketat">Persaingan terketat</option>
+        <option value="sedang">Persaingan sedang</option>
         <option value="longgar">Persaingan terlonggar</option>
         <option value="pelamar">Pelamar terbanyak</option>
         <option value="submit">Submit terbanyak</option>

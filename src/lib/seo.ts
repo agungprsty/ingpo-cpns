@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/format";
 
 export const SITE_NAME = "antiCPNS";
 export const HOME_TITLE = "Cari formasi CPNS 2026 sesuai jurusan | antiCPNS";
-export const HOME_DESC = "Info CPNS 2026: cari formasi sesuai jurusan di ijazah, jadwal pendaftaran dan SKD, ambang batas, dan instansi yang membuka formasi. Data dari SSCASN.";
+export const HOME_DESC = "Cari formasi CPNS 2026 sesuai jurusan di ijazah, peta persaingan pelamar BKN, jadwal seleksi, dan kalkulator ambang batas SKD dari data SSCASN.";
 
 // openGraph di halaman menimpa gambar dari file konvensi app/opengraph-image, jadi dirujuk eksplisit.
-export const OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "antiCPNS: cari formasi CPNS 2026 sesuai jurusan" };
+export const OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "antiCPNS: formasi, persaingan pelamar BKN, jadwal, dan SKD CPNS 2026" };
 
 type PageMeta = { title: string | { absolute: string }; description: string; path: string; index?: boolean };
 
 /**
- * Metadata satu halaman: judul, deskripsi, canonical, dan Open Graph sendiri.
+ * Metadata satu halaman: judul, deskripsi, canonical, hreflang id-ID, dan Open Graph sendiri.
  * openGraph di halaman MENGGANTI milik layout (tidak digabung), jadi siteName/locale diulang di sini.
  * Halaman berfilter campuran diberi noindex agar Google tidak mengindeks ribuan variasi URL.
  */
@@ -19,10 +20,36 @@ export function pageMeta({ title, description, path, index = true }: PageMeta): 
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, languages: { "id-ID": path } },
     openGraph: { type: "website", siteName: SITE_NAME, locale: "id_ID", title: ogTitle, description, url: path, images: [OG_IMAGE] },
     twitter: { card: "summary_large_image", title: ogTitle, description, images: [OG_IMAGE.url] },
     ...(index ? {} : { robots: { index: false, follow: true } }),
+  };
+}
+
+export const ORG_ID = `${SITE_URL}/#organization`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+
+export function organizationLd() {
+  return {
+    "@type": "Organization",
+    "@id": ORG_ID,
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: { "@type": "ImageObject", url: `${SITE_URL}/apple-icon`, width: 180, height: 180 },
+    description: "Alat bantu gratis untuk mencari formasi CPNS 2026 sesuai jurusan, membandingkan persaingan pelamar BKN, jadwal seleksi, dan ambang batas SKD.",
+  };
+}
+
+export function breadcrumbLd(items: [name: string, path: string][]) {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: items.map(([name, path], i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name,
+      item: path.startsWith("http") ? path : `${SITE_URL}${path}`,
+    })),
   };
 }
 

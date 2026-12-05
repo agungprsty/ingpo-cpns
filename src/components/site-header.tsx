@@ -6,7 +6,7 @@ import { Suspense, useRef, useSyncExternalStore, type RefObject } from "react";
 
 const NAV = [
   { href: "/", label: "Beranda" },
-  { href: "/formasi", label: "Cari formasi" },
+  { href: "/formasi", label: "Formasi" },
   { href: "/instansi", label: "Instansi" },
   { href: "/jadwal", label: "Jadwal" },
   { href: "/skd", label: "SKD" },
@@ -35,6 +35,62 @@ function PathLinks(props: LinkProps) {
 }
 // usePathname suspend di rute dinamis yang tidak di-prerender; fallback = link yang sama tanpa penanda aktif.
 const NavLinks = (props: LinkProps) => <Suspense fallback={<Links {...props} />}><PathLinks {...props} /></Suspense>;
+
+const MOBILE_TABS = [
+  {
+    href: "/",
+    label: "Beranda",
+    icon: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z" />,
+  },
+  {
+    href: "/formasi",
+    label: "Formasi",
+    icon: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
+  },
+  {
+    href: "/instansi",
+    label: "Instansi",
+    icon: <><path d="M3 21h18" /><path d="M5 21V7l7-4 7 4v14" /><path d="M9 21v-5h6v5" /></>,
+  },
+  {
+    href: "/jadwal",
+    label: "Jadwal",
+    icon: <><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></>,
+  },
+  {
+    href: "/skd",
+    label: "SKD",
+    icon: <><path d="M4 19h16" /><path d="M7 15v-4M12 15V7M17 15v-6" /></>,
+  },
+];
+
+function MobileTabLinks({ path }: { path?: string }) {
+  const current = (href: string) => {
+    if (!path) return undefined;
+    if (path === href) return "page" as const;
+    return href !== "/" && path.startsWith(`${href}/`) ? ("true" as const) : undefined;
+  };
+  return (
+    <>
+      {MOBILE_TABS.map((t) => (
+        <Link key={t.href} href={t.href} aria-current={current(t.href)}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {t.icon}
+          </svg>
+          <span>{t.label}</span>
+        </Link>
+      ))}
+    </>
+  );
+}
+function PathMobileTabs() {
+  return <MobileTabLinks path={usePathname()} />;
+}
+const MobileBottomNav = () => (
+  <nav className="mob-nav" aria-label="Navigasi cepat">
+    <Suspense fallback={<MobileTabLinks />}><PathMobileTabs /></Suspense>
+  </nav>
+);
 
 export function SiteHeader() {
   const menu = useRef<HTMLDialogElement>(null);
@@ -75,6 +131,7 @@ export function SiteHeader() {
           </button>
         </div>
       </dialog>
+      <MobileBottomNav />
     </>
   );
 }

@@ -4,14 +4,15 @@ import { Suspense } from "react";
 import { FunFactBoard, type FunFactItem } from "@/components/funfact-board";
 import { ShareButton } from "@/components/share-button";
 import { PHASES, SKD_UMUM } from "@/lib/cpns";
-import { getFunFacts, getOptions, getStats } from "@/lib/data";
+import { getFunFacts, getInstansiCompetition, getOptions, getStats } from "@/lib/data";
 import { formatGaji, formatNumber, SITE_URL, SSCASN_URL } from "@/lib/format";
-import { pageMeta } from "@/lib/seo";
+import { formatPct1, formatRatio, topPersaingan } from "@/lib/pelamar";
+import { breadcrumbLd, ldJson, pageMeta, WEBSITE_ID } from "@/lib/seo";
 import { formasiUrl } from "@/lib/url";
 
 export const metadata: Metadata = pageMeta({
   title: "Fun fact CPNS 2026 per instansi dan umum",
-  description: "Hal yang jarang diperhatikan calon pelamar CPNS 2026: syarat khusus SK instansi, tautan unduh SK resmi, kuota sementara dari 154.052 kursi, hingga aturan SKD.",
+  description: "Fakta penting CPNS 2026 yang sering terlewat: syarat khusus SK instansi, rasio pelamar BKN dan tingkat submit, tautan unduh SK resmi, hingga aturan SKD.",
   path: "/funfact",
 });
 
@@ -128,18 +129,46 @@ export default function FunFactPage() {
 
 async function FunFactContent() {
   await connection();
-  const [stats, opts, ff] = await Promise.all([getStats(), getOptions(), getFunFacts()]);
+  const [stats, opts, ff, comp] = await Promise.all([getStats(), getOptions(), getFunFacts(), getInstansiCompetition()]);
+  const { ketat, longgar } = topPersaingan(comp.items, 1);
+  const topKetat = ketat[0];
+  const topLonggar = longgar[0];
+  const mostPelamar = [...comp.items].filter((i) => i.pelamar !== null).sort((a, b) => (b.pelamar ?? 0) - (a.pelamar ?? 0))[0];
 
   const generalFacts: FunFactItem[] = [
+    ...(comp.totals.pelamar > 0
+      ? [{
+          id: "pelamar-submit",
+          category: "umum" as const,
+          tag: "Pelamar BKN",
+          stat: formatPct1(comp.totals.submit, comp.totals.pelamar),
+          title: `Baru ${formatPct1(comp.totals.submit, comp.totals.pelamar)} pelamar yang sudah submit`,
+          desc: `Dari ${formatNumber(comp.totals.pelamar)} pelamar yang memilih formasi hingga ${comp.asOfLabel}, baru ${formatNumber(comp.totals.submit)} orang yang menyelesaikan pendaftaran. Rata-rata nasional saat ini ${formatRatio(comp.totals.ratio)} per kursi.`,
+          href: "/instansi?urut=ketat",
+          cta: "Lihat persaingan semua instansi",
+        }]
+      : []),
+    ...(topKetat && mostPelamar && mostPelamar.pelamar !== null && mostPelamar.ratio !== null
+      ? [{
+          id: "pelamar-vs-rasio",
+          category: "umum" as const,
+          tag: "Rasio persaingan",
+          stat: `${formatRatio(topKetat.ratio)} vs ${formatRatio(mostPelamar.ratio)}`,
+          title: "Pelamar terbanyak belum tentu paling ketat",
+          desc: `${mostPelamar.nama} punya pelamar terbanyak sebanyak ${formatNumber(mostPelamar.pelamar)} orang, namun rasionya hanya ${formatRatio(mostPelamar.ratio)} karena membuka ${formatNumber(mostPelamar.kursi)} kursi. Sebaliknya, ${topKetat.nama} hanya ${formatNumber(topKetat.pelamar)} pelamar tetapi rasionya ${formatRatio(topKetat.ratio)} untuk ${formatNumber(topKetat.kursi)} kursi.${topLonggar ? ` Paling longgar saat ini adalah ${topLonggar.nama} di ${formatRatio(topLonggar.ratio)}.` : ""}`,
+          href: "/instansi?urut=ketat",
+          cta: "Bandingkan 22 instansi",
+        }]
+      : []),
     {
       id: "total-kursi",
       category: "umum",
-      tag: "Kuota sementara",
-      stat: `${formatNumber(stats.kursi)} / 154.052`,
-      title: "Data sementara dari target 154.052 kursi di 24 instansi",
-      desc: `Saat ini ${formatNumber(stats.formasi)} formasi dari ${formatNumber(stats.instansi)} instansi sudah tampil di SSCASN dan masih terus bertambah.`,
+      tag: "Kuota aktif",
+      stat: `${formatNumber(stats.kursi)} kursi`,
+      title: `${formatNumber(stats.formasi)} formasi dari ${formatNumber(stats.instansi)} instansi tayang di SSCASN`,
+      desc: "Seluruh formasi CPNS aktif di atas diperbarui otomatis tiap jam dari portal resmi SSCASN BKN.",
       href: "/formasi",
-      cta: "Jelajahi semua formasi",
+      cta: "Lihat semua formasi",
     },
     ...(ff.maxGaji
       ? [{
@@ -277,29 +306,53 @@ async function FunFactContent() {
   });
 
   const allFacts = [...generalFacts, ...instansiFacts];
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: "Fun fact CPNS 2026 per instansi dan umum",
+        url: `${SITE_URL}/funfact`,
+        inLanguage: "id-ID",
+        isPartOf: { "@id": WEBSITE_ID },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: allFacts.length,
+          itemListElement: allFacts.slice(0, 12).map((f, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: f.title,
+            description: f.desc,
+          })),
+        },
+      },
+      breadcrumbLd([["Beranda", "/"], ["Fun fact CPNS 2026", "/funfact"]]),
+    ],
+  };
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
       <section className="page-head alt">
         <div className="wrap">
           <h1>Fun fact CPNS 2026</h1>
           <p className="lede-sm">
-            Ringkasan fakta menarik dari masing-masing instansi dan data SSCASN yang sering terlewat oleh calon pelamar.
+            Ringkasan fakta persaingan BKN, catatan syarat SK instansi, dan detail SSCASN yang sering terlewat calon pelamar.
           </p>
-          <div className="cta-row">
-            <ShareButton
-              title="Fun fact CPNS 2026 | antiCPNS"
-              text="Cek hal menarik yang jarang diperhatikan di SK instansi CPNS 2026 dan unduh pengumuman resminya."
-              url={`${SITE_URL}/funfact`}
-              label="Bagikan halaman ini"
-            />
-          </div>
         </div>
       </section>
 
       <section className="section">
         <div className="wrap">
           <FunFactBoard facts={allFacts} instansiList={opts.instansi.map((i) => i.value)} />
+          <div className="cta-row" style={{ marginTop: 32 }}>
+            <ShareButton
+              title="Fun fact CPNS 2026 | antiCPNS"
+              text="Cek fakta persaingan BKN dan syarat penting SK instansi CPNS 2026 di antiCPNS."
+              url={`${SITE_URL}/funfact`}
+              label="Bagikan halaman ini"
+            />
+          </div>
         </div>
       </section>
     </>

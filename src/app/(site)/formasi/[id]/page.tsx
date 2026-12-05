@@ -54,7 +54,7 @@ async function Detail({ id }: { id: string }) {
         <div className="wrap">
           <nav aria-label="Jejak halaman">
             <ol className="crumbs">
-              <li><Link href="/formasi">Cari formasi</Link></li>
+              <li><Link href="/formasi">Formasi</Link></li>
               <li><Link href={formasiUrl({ instansi: f.instansi })}>{f.instansi}</Link></li>
               <li aria-current="page">{f.namaJabatan}</li>
             </ol>
@@ -62,6 +62,11 @@ async function Detail({ id }: { id: string }) {
           {f.jenisFormasi !== "UMUM" && <p className="jenis-tag">Formasi {jenisLabel(f.jenisFormasi).toLowerCase()}</p>}
           <h1>{f.namaJabatan}</h1>
           <p className="loc">{sameText(f.lokasiFormasi, f.instansi) ? f.instansi : `${f.instansi}, ${f.lokasiFormasi}`}</p>
+          {ins && ins.pelamar !== null && ins.ratio !== null && ins.level && (
+            <p className="detail-compete-note">
+              Persaingan instansi <b className={`lvl-${ins.level.key}`}>{ins.level.label.toLowerCase()}</b>, <span className="num">{formatRatio(ins.ratio)}</span> dari <span className="num">{formatNumber(ins.pelamar)}</span> pelamar.
+            </p>
+          )}
           {!f.isActive && <p className="form-status error" style={{ marginTop: 16 }}>Formasi ini sudah tidak tercantum di SSCASN.</p>}
           <dl className="specs">
             <div><dt>kursi</dt><dd className="num">{formatNumber(f.jumlah)}</dd></div>
@@ -140,14 +145,21 @@ function jsonLd(f: FormasiDetail) {
   const daftar = PHASES[0];
   const job = {
     "@type": "JobPosting",
+    identifier: { "@type": "PropertyValue", name: "SSCASN", value: f.id },
     title: f.namaJabatan,
     description: [f.jobdesc || `Formasi CPNS ${f.namaJabatan} di ${f.instansi}, ${f.lokasiFormasi}.`, f.pendidikan.length ? `Kualifikasi pendidikan: ${f.pendidikan.join(", ")}.` : ""].filter(Boolean).join(" "),
     datePosted: new Date(f.firstSeenAt).toISOString().slice(0, 10),
+    dateModified: new Date(f.lastSeenAt).toISOString().slice(0, 10),
     validThrough: `${daftar.endMax ?? daftar.end}T23:59:59+07:00`, // batas terakhir pendaftaran yang diumumkan
     employmentType: "FULL_TIME",
+    industry: "Pemerintahan",
     directApply: false, // pendaftaran di SSCASN, bukan di situs ini
     hiringOrganization: { "@type": "GovernmentOrganization", name: f.instansi },
     jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: f.lokasiFormasi, addressCountry: "ID" } },
+    applicantLocationRequirements: { "@type": "Country", name: "Indonesia" },
+    ...(f.pendidikan.length > 0 && {
+      educationRequirements: { "@type": "EducationalOccupationalCredential", credentialCategory: f.pendidikan.slice(0, 10).join(", ") },
+    }),
     totalJobOpenings: f.jumlah,
     url,
     ...(f.penghasilanMin != null && {
@@ -157,7 +169,7 @@ function jsonLd(f: FormasiDetail) {
   const crumbs = {
     "@type": "BreadcrumbList",
     itemListElement: [
-      { name: "Cari formasi", item: `${SITE_URL}/formasi` },
+      { name: "Formasi", item: `${SITE_URL}/formasi` },
       { name: f.instansi, item: SITE_URL + formasiUrl({ instansi: f.instansi }) },
       { name: f.namaJabatan, item: url },
     ].map((c, i) => ({ "@type": "ListItem", position: i + 1, ...c })),

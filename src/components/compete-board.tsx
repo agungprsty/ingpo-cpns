@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState, type KeyboardEvent } from "react";
+import { CrowdIcons, PersonIcon } from "@/components/person-crowd";
 import { formatNumber } from "@/lib/format";
-import { formatRatio } from "@/lib/pelamar";
+import { formatRatio, ratioHumanText } from "@/lib/pelamar";
 import { formasiUrl } from "@/lib/url";
 
 export type CompeteRow = {
@@ -20,7 +21,6 @@ type Props = {
 };
 
 function CompeteList({ rows, variant }: { rows: CompeteRow[]; variant: "hot" | "cool" }) {
-  const maxRatio = Math.max(...rows.map((r) => r.ratio), 1);
   return (
     <ol className="compete-list">
       {rows.map((o) => (
@@ -32,15 +32,13 @@ function CompeteList({ rows, variant }: { rows: CompeteRow[]; variant: "hot" | "
                 {formatRatio(o.ratio)}
               </span>
             </span>
+            <span className="cmp-visual">
+              <CrowdIcons ratio={o.ratio} maxIcons={10} tone={variant === "hot" ? "hot" : "cool"} size="sm" />
+              <span className="cmp-human">{ratioHumanText(o.ratio)}</span>
+            </span>
             <span className="cmp-nums">
               <span>{formatNumber(o.pelamar)} pelamar</span>
               <span>{formatNumber(o.kursi)} kursi</span>
-            </span>
-            <span className="cmp-bar" aria-hidden="true">
-              <i
-                className={variant === "hot" ? "is-hot" : "is-cool"}
-                style={{ ["--w" as string]: `${Math.max(variant === "hot" ? 6 : 10, (o.ratio / maxRatio) * 100)}%` }}
-              />
             </span>
           </Link>
         </li>
@@ -62,7 +60,11 @@ export function CompeteBoard({ ketat, longgar }: Props) {
   };
 
   return (
-    <div className="compete-board">
+    <div className="compete-board reveal">
+      <div className="crowd-legend" aria-label="Keterangan ikon ilustrasi">
+        <span><PersonIcon className="p-icon p-seat" /> 1 orang lolos di 1 kursi</span>
+        <span><PersonIcon className="p-icon p-rival is-hot" /> pelamar lain yang bersaing</span>
+      </div>
       <div className="compete-tabs" role="tablist" aria-label="Pilih daftar persaingan" onKeyDown={onKeyDown}>
         <button
           type="button"
@@ -93,7 +95,7 @@ export function CompeteBoard({ ketat, longgar }: Props) {
           id="panel-ketat"
           role="tabpanel"
           aria-labelledby="tab-ketat"
-          className="compete-col compete-col-ketat reveal"
+          className="compete-col compete-col-ketat"
         >
           <h3>Paling ketat saat ini</h3>
           <CompeteList rows={ketat} variant="hot" />
@@ -103,8 +105,7 @@ export function CompeteBoard({ ketat, longgar }: Props) {
           id="panel-longgar"
           role="tabpanel"
           aria-labelledby="tab-longgar"
-          className="compete-col compete-col-longgar reveal"
-          style={{ ["--i" as string]: 1 }}
+          className="compete-col compete-col-longgar"
         >
           <h3>Paling longgar saat ini</h3>
           <CompeteList rows={longgar} variant="cool" />

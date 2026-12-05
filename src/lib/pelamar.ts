@@ -92,7 +92,23 @@ export function formatPct1(part: number, total: number): string {
   return `${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 }).format(v)}%`;
 }
 
-export const INSTANSI_SORTS = ["kursi", "ketat", "longgar", "pelamar", "submit"] as const;
+export function ratioHumanText(ratio: number): string {
+  if (ratio < 1) return "Belum sampai 1 orang per 1 kursi";
+  if (ratio < 1.5) return "1 sampai 2 orang berebut 1 kursi";
+  return `Sekitar ${Math.round(ratio)} orang berebut 1 kursi`;
+}
+
+export function crowdCounts(ratio: number, maxIcons: number) {
+  if (ratio < 1) return { totalPeople: 1, rivalsShown: 0, hasPartial: false, overflow: 0 };
+  if (ratio < 1.5) return { totalPeople: 2, rivalsShown: 0, hasPartial: true, overflow: 0 };
+  const totalPeople = Math.round(ratio);
+  const rivalsTotal = Math.max(0, totalPeople - 1);
+  const maxRivals = Math.max(0, maxIcons - 1);
+  const rivalsShown = Math.min(rivalsTotal, maxRivals);
+  return { totalPeople, rivalsShown, hasPartial: false, overflow: Math.max(0, rivalsTotal - rivalsShown) };
+}
+
+export const INSTANSI_SORTS = ["kursi", "ketat", "sedang", "longgar", "pelamar", "submit"] as const;
 export type InstansiSort = (typeof INSTANSI_SORTS)[number];
 
 export function parseInstansiSort(v: string | undefined): InstansiSort {
@@ -163,7 +179,8 @@ export function mergeInstansiWithPelamar(list: BaseInstansi[], pelamarRows: read
 
 export function filterSortInstansi(items: InstansiCompetition[], sort: InstansiSort, query?: string): InstansiCompetition[] {
   const q = query?.trim().toLowerCase() ?? "";
-  const filtered = q ? items.filter((i) => i.nama.toLowerCase().includes(q)) : [...items];
+  let filtered = q ? items.filter((i) => i.nama.toLowerCase().includes(q)) : [...items];
+  if (sort === "sedang") filtered = filtered.filter((i) => i.level?.key === "sedang");
   const byNumDesc = (a: number | null, b: number | null) => {
     if (a == null && b == null) return 0;
     if (a == null) return 1;
@@ -177,7 +194,7 @@ export function filterSortInstansi(items: InstansiCompetition[], sort: InstansiS
     return a - b;
   };
   filtered.sort((a, b) => {
-    if (sort === "ketat") return byNumDesc(a.ratio, b.ratio) || b.kursi - a.kursi;
+    if (sort === "ketat" || sort === "sedang") return byNumDesc(a.ratio, b.ratio) || b.kursi - a.kursi;
     if (sort === "longgar") return byNumAsc(a.ratio, b.ratio) || b.kursi - a.kursi;
     if (sort === "pelamar") return byNumDesc(a.pelamar, b.pelamar) || b.kursi - a.kursi;
     if (sort === "submit") return byNumDesc(a.submit, b.submit) || b.kursi - a.kursi;

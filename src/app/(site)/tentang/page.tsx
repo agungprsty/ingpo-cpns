@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import { breadcrumbLd, ldJson, ORG_ID, organizationLd, pageMeta, WEBSITE_ID } from "@/lib/seo";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { getStats } from "@/lib/data";
-import { formatNumber, formatSnapshot } from "@/lib/format";
+import { getInstansiCompetition, getStats } from "@/lib/data";
+import { formatNumber, formatSnapshot, SITE_URL } from "@/lib/format";
 
 export const metadata: Metadata = pageMeta({
   title: "Tentang antiCPNS dan sumber data",
@@ -18,9 +18,33 @@ async function DataLine() {
   return <>{formatNumber(s.formasi)} formasi dan {formatNumber(s.kursi)} kursi dari {s.instansi} instansi{s.updatedAt ? `, diambil ${formatSnapshot(s.updatedAt)}` : ""}</>;
 }
 
+async function PelamarSourceLine() {
+  await connection();
+  const c = await getInstansiCompetition();
+  if (!c.totals.pelamar) return <>Rilis resmi BKN terkait jumlah pelamar dan submit per instansi.</>;
+  return <>Rilis resmi BKN hingga {c.asOfLabel}, memuat {formatNumber(c.totals.pelamar)} pelamar dan {formatNumber(c.totals.submit)} submit. Rasio persaingan dihitung dari jumlah pelamar dibagi kursi aktif instansi.</>;
+}
+
+const ABOUT_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    organizationLd(),
+    {
+      "@type": "AboutPage",
+      name: "Tentang antiCPNS dan sumber data",
+      url: `${SITE_URL}/tentang`,
+      inLanguage: "id-ID",
+      isPartOf: { "@id": WEBSITE_ID },
+      about: { "@id": ORG_ID },
+    },
+    breadcrumbLd([["Beranda", "/"], ["Tentang", "/tentang"]]),
+  ],
+};
+
 export default function Page() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ABOUT_LD) }} />
       <section className="page-head">
         <div className="wrap">
           <h1>Tentang antiCPNS</h1>
@@ -34,6 +58,7 @@ export default function Page() {
           <h2>Dari mana datanya</h2>
           <p>Formasi diambil otomatis dari daftar formasi publik SSCASN. Saat ini memuat <Suspense fallback="data formasi CPNS"><DataLine /></Suspense>. Hanya formasi CPNS yang ditampilkan.</p>
           <ul>
+            <li>Pelamar dan submit per instansi: <Suspense fallback="rilis resmi BKN"><PelamarSourceLine /></Suspense></li>
             <li>Jadwal seleksi: rilis BKN tentang pembukaan 27 Nov 2026 dan Surat BKN 7758/B-KS.04.01/SD/K/2026 sebagaimana dikutip media.</li>
             <li>Ambang batas dan format SKD: KepmenPANRB Nomor 674 Tahun 2026.</li>
             <li>Target 154.052 kursi CPNS nasional: BKN.</li>

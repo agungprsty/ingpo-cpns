@@ -10,7 +10,7 @@ import { days, PHASES, regStatus, scheduleSummary, SKD_UMUM, tgl, todayWIB } fro
 import { getInstansiCompetition, getOptions, getStats } from "@/lib/data";
 import { formatNumber, formatSnapshot, SITE_URL } from "@/lib/format";
 import { formatPct1, formatRatio, topPersaingan } from "@/lib/pelamar";
-import { HOME_DESC, HOME_TITLE, ldJson, pageMeta, SITE_NAME } from "@/lib/seo";
+import { HOME_DESC, HOME_TITLE, ldJson, ORG_ID, organizationLd, pageMeta, SITE_NAME, WEBSITE_ID } from "@/lib/seo";
 import { formasiUrl } from "@/lib/url";
 
 export const metadata: Metadata = pageMeta({ title: { absolute: HOME_TITLE }, description: HOME_DESC, path: "/" });
@@ -51,17 +51,33 @@ async function HomeContent() {
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
+      organizationLd(),
       {
         "@type": "WebSite",
+        "@id": WEBSITE_ID,
         name: SITE_NAME,
         url: SITE_URL,
         inLanguage: "id-ID",
         description: HOME_DESC,
+        publisher: { "@id": ORG_ID },
         potentialAction: {
           "@type": "SearchAction",
           target: `${SITE_URL}/formasi?pendidikan={search_term_string}`,
           "query-input": "required name=search_term_string",
         },
+      },
+      {
+        "@type": "Dataset",
+        name: "Data Formasi dan Pelamar CPNS 2026 Indonesia",
+        description: `Ringkasan ${formatNumber(stats.formasi)} formasi dan ${formatNumber(stats.kursi)} kursi CPNS 2026 dari ${stats.instansi} instansi SSCASN beserta data pelamar dan submit resmi BKN.`,
+        url: SITE_URL,
+        inLanguage: "id-ID",
+        isAccessibleForFree: true,
+        temporalCoverage: "2026-11-27/2027-04-20",
+        spatialCoverage: { "@type": "Place", name: "Indonesia" },
+        creator: { "@id": ORG_ID },
+        ...(stats.updatedAt ? { dateModified: stats.updatedAt.toISOString() } : {}),
+        variableMeasured: ["Jumlah formasi", "Kuota kursi", "Jumlah pelamar BKN", "Jumlah submit BKN", "Rasio persaingan"],
       },
       {
         "@type": "FAQPage",
@@ -87,18 +103,20 @@ async function HomeContent() {
             <span className="unit">kursi CPNS dari {stats.instansi} instansi di SSCASN</span>
             {stats.updatedAt && <span className="unit-meta">Data formasi diperbarui {formatSnapshot(stats.updatedAt)}</span>}
           </div>
-          <HomeSearch pendidikan={pendOpts} />
-          <div className="quick reveal" style={{ ["--i" as string]: 4 }}>
-            <p id="quick-lbl">Jurusan dengan kursi terbanyak saat ini</p>
-            <ul aria-labelledby="quick-lbl">
-              {opts.pendidikan.slice(0, 6).map((o) => (
-                <li key={o.value}><Link className="chip" href={formasiUrl({ pendidikan: o.value })}>{o.value}<small>{formatNumber(o.kursi)} kursi</small></Link></li>
-              ))}
-            </ul>
+          <div className="hero-card">
+            <HomeSearch pendidikan={pendOpts} />
+            <div className="quick reveal" style={{ ["--i" as string]: 4 }}>
+              <p id="quick-lbl">Jurusan dengan kursi terbanyak saat ini</p>
+              <ul aria-labelledby="quick-lbl">
+                {opts.pendidikan.slice(0, 6).map((o) => (
+                  <li key={o.value}><Link className="chip" href={formasiUrl({ pendidikan: o.value })}>{o.value}<small>{formatNumber(o.kursi)} kursi</small></Link></li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           {hasPelamar && (
-            <div className="pelamar-strip reveal" style={{ ["--i" as string]: 5 }} aria-label="Ringkasan pelamar CPNS nasional">
+            <div className="pelamar-card reveal" style={{ ["--i" as string]: 5 }} aria-label="Ringkasan pelamar CPNS nasional">
               <div className="pelamar-strip-head">
                 <p className="pelamar-strip-title">Perkembangan pelamar CPNS nasional</p>
                 {comp.asOfLabel && <p className="source">Data BKN hingga {comp.asOfLabel}</p>}
@@ -126,7 +144,7 @@ async function HomeContent() {
         <div className="wrap">
           <div className="sec-head reveal">
             <h2 id="compete-title">Peta persaingan per instansi</h2>
-            <p>Pelamar terbanyak belum tentu paling ketat. Rasio dihitung dari pelamar memilih formasi dibagi kursi aktif SSCASN, sehingga peluang antar instansi terlihat adil.</p>
+            <p>Pelamar terbanyak belum tentu paling ketat. Lihat berapa orang yang memperebutkan 1 kursi di tiap instansi.</p>
           </div>
           {hasPelamar && ketat.length > 0 ? (
             <>

@@ -6,8 +6,8 @@ import { FormasiRow } from "@/components/formasi-row";
 import { FormasiFilters, SortSelect } from "@/components/search-forms";
 import { jenisLabel, JENIS_ORDER } from "@/lib/cpns";
 import { getOptions, getStats, PAGE, parseSearchParams, searchFormasi, type SearchParams } from "@/lib/data";
-import { formatNumber, formatSnapshot } from "@/lib/format";
-import { pageMeta } from "@/lib/seo";
+import { formatNumber, formatSnapshot, SITE_URL } from "@/lib/format";
+import { breadcrumbLd, ldJson, pageMeta, WEBSITE_ID } from "@/lib/seo";
 import { formasiUrl } from "@/lib/url";
 
 export async function generateMetadata({ searchParams }: PageProps<"/formasi">): Promise<Metadata> {
@@ -52,7 +52,7 @@ export default function Page({ searchParams }: PageProps<"/formasi">) {
     <>
       <section className="page-head">
         <div className="wrap">
-          <h1>Cari formasi CPNS 2026</h1>
+          <h1>Formasi CPNS 2026</h1>
           <p className="lede-sm wide-block">Saring berdasarkan jurusan di ijazah, umur, instansi, dan jenis formasi.</p>
           <Suspense fallback={null}><Snapshot /></Suspense>
         </div>
@@ -86,8 +86,39 @@ async function Results({ searchParams }: Pick<PageProps<"/formasi">, "searchPara
   const total = opts.jenis.reduce((n, j) => n + j.formasi, 0);
   const jenis = JENIS_ORDER.map((j) => opts.jenis.find((x) => x.value === j)).filter((x) => x !== undefined);
   const more = res.total - res.rows.length;
+  const crumbs: [string, string][] = [["Beranda", "/"], ["Formasi", "/formasi"]];
+  if (filterKeys.length === 1 && q.instansi) crumbs.push([q.instansi, formasiUrl({ instansi: q.instansi })]);
+  else if (filterKeys.length === 1 && q.pendidikan) crumbs.push([q.pendidikan, formasiUrl({ pendidikan: q.pendidikan })]);
+  const listLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: filterKeys.length === 1 && q.pendidikan
+          ? `Formasi CPNS 2026 jurusan ${q.pendidikan}`
+          : filterKeys.length === 1 && q.instansi
+            ? `Formasi CPNS 2026 ${q.instansi}`
+            : "Daftar formasi CPNS 2026 dari SSCASN",
+        url: SITE_URL + crumbs[crumbs.length - 1][1],
+        inLanguage: "id-ID",
+        isPartOf: { "@id": WEBSITE_ID },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: res.total,
+          itemListElement: res.rows.slice(0, 10).map((r, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: `${r.namaJabatan} di ${r.instansi}`,
+            url: `${SITE_URL}/formasi/${r.id}`,
+          })),
+        },
+      },
+      breadcrumbLd(crumbs),
+    ],
+  };
   return (
     <div className="wrap search-layout">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(listLd) }} />
       <FormasiFilters
         q={q}
         total={total}
